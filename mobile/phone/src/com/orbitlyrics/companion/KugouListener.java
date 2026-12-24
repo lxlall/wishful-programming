@@ -41,8 +41,12 @@ public class KugouListener extends NotificationListenerService {
           s.setSoTimeout(1800);
           try {
             BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-            String line;
-            while ((line = r.readLine()) != null && !line.isEmpty()) {}
+            String line, first = "";
+            while ((line = r.readLine()) != null && !line.isEmpty()) { if (first.isEmpty()) first = line; }
+            if (first.contains("action=play")) control("play");
+            else if (first.contains("action=pause")) control("pause");
+            else if (first.contains("action=next")) control("next");
+            else if (first.contains("action=previous")) control("previous");
             byte[] body = readState().getBytes(StandardCharsets.UTF_8);
             String h = "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: " + body.length + "\r\n\r\n";
             s.getOutputStream().write(h.getBytes(StandardCharsets.UTF_8));
@@ -68,6 +72,21 @@ public class KugouListener extends NotificationListenerService {
       while ((n = in.read(b)) > 0) out.write(b, 0, n);
       return new String(out.toByteArray(), StandardCharsets.UTF_8);
     } finally { c.disconnect(); }
+  }
+
+  /** Optional remote-control endpoint; still uses only the official MediaController API. */
+  private synchronized void control(String action) {
+    try {
+      for (MediaController c : manager.getActiveSessions(self)) {
+        if (!"com.kugou.android".equals(c.getPackageName())) continue;
+        if ("play".equals(action)) c.getTransportControls().play();
+        else if ("pause".equals(action)) c.getTransportControls().pause();
+        else if ("next".equals(action)) c.getTransportControls().skipToNext();
+        else if ("previous".equals(action)) c.getTransportControls().skipToPrevious();
+        android.util.Log.i("OrbitLyrics", "control " + action);
+        break;
+      }
+    } catch (Exception e) { android.util.Log.i("OrbitLyrics", "control failed " + e); }
   }
 
   /** Fetch line-timed LRC from a public catalogue. No account/cookie is used. */
