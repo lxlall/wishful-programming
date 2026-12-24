@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "环映歌词：启动 Electron 开发版",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "${workspaceFolder}/node_modules/electron/dist/electron.exe",
+      "runtimeArgs": ["."],
+      "env": {
+        "ORBITLYRICS_USE_PYTHON": "1"
+      },
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "环映歌词：调试桥接程序",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/bridge/krc_sync.py",
+      "args": ["position"],
+      "cwd": "${workspaceFolder}/bridge",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

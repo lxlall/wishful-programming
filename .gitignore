@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build intermediates and packaged binaries
+build/
+dist/
+out/
+release/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local runtime data / logs / caches
+*.log
+*.tmp
+*.bak
+*.bak_original
+.cache/
+
+# OS / editor local state
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.code-workspace.bak
+*.suo
+*.user
+
+# Signing / publishing secrets (never commit)
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+.env
+.env.*
+secrets/
+certs/

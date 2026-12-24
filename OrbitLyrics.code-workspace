@@ -1,0 +1,8 @@
+{
+  "folders": [
+    { "path": "." }
+  ],
+  "settings": {
+    "window.title": "环映歌词 · ${activeEditorShort}"
+  }
+}

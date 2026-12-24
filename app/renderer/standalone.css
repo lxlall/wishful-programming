@@ -1,0 +1,17 @@
+/* Standalone Electron shell additions. The renderer artwork itself stays pixel-identical. */
+html.standalone,
+html.standalone body {
+  background: transparent !important;
+  overflow: hidden !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html.standalone .poster {
+  cursor: grab;
+}
+html.standalone .poster:active {
+  cursor: grabbing;
+}
+html.standalone .poster-controls .ctl {
+  cursor: pointer;
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="standalone.css">
+</head>
+<body class="idle">
+  <svg class="rings" viewBox="0 0 420 420" aria-hidden="true">
+    <circle class="outer-track" cx="210" cy="210" r="196"></circle>
+    <circle class="progress-ring" id="progressRing" cx="210" cy="210" r="196" pathLength="100"></circle>
+    <circle class="halo-track" cx="210" cy="210" r="126"></circle>
+  </svg>
+
+  <div class="orbit" id="orbit"></div>
+
+  <div class="core" id="core">
+    <div class="rim rim-track" aria-hidden="true"></div>
+    <div class="rim rim-progress" id="rimProgress" aria-hidden="true"><canvas id="rimCanvas"></canvas></div>
+    <div class="poster" id="poster">
+      <img id="cover" alt="" draggable="false" hidden>
+      <span class="poster-fallback" id="posterFallback">♪</span>
+      <div class="poster-shade"></div>
+      <div class="poster-caption">
+        <div class="song" id="song">歌词</div>
+        <div class="artist" id="artist">播放音乐后开始环绕</div>
+        <div class="translation" id="translation" hidden></div>
+
+      </div>
+      <div class="poster-bars" aria-hidden="true">
+        <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="poster-controls" id="posterControls" role="group" aria-label="播放控制">
+        <button type="button" class="ctl ctl-prev" id="ctlPrev" aria-label="上一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.1" y="6" width="2.3" height="12" rx="1.15"></rect><path d="M18.9 7.55v8.9c0 1.02-1.13 1.62-1.97 1.06l-6.72-4.44a1.28 1.28 0 0 1 0-2.14l6.72-4.44c.84-.56 1.97.04 1.97 1.06z"></path></svg>
+        </button>
+        <button type="button" class="ctl ctl-play" id="ctlPlay" aria-label="播放">
+          <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.1 5.3v13.4c0 .93 1.01 1.5 1.8 1.02l10.4-6.7c.73-.47.73-1.54 0-2.01L9.9 4.28c-.79-.48-1.8.09-1.8 1.02z"></path></svg>
+          <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.6" y="5.2" width="4" height="13.6" rx="1.3"></rect><rect x="13.4" y="5.2" width="4" height="13.6" rx="1.3"></rect></svg>
+        </button>
+        <button type="button" class="ctl ctl-next" id="ctlNext" aria-label="下一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.1" y="6" width="2.3" height="12" rx="1.15"></rect><path d="M18.9 7.55v8.9c0 1.02-1.13 1.62-1.97 1.06l-6.72-4.44a1.28 1.28 0 0 1 0-2.14l6.72-4.44c.84-.56 1.97.04 1.97 1.06z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

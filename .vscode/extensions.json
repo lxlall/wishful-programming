@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-vscode.powershell",
+    "github.vscode-pull-request-github",
+    "github.vscode-github-actions"
+  ]
+}

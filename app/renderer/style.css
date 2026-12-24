@@ -1,0 +1,1214 @@
+/* Orbit Poster Lyrics 4.0 — lyrics orbit a circular poster; everything scales from its diameter. */
+:root {
+  --accent: #7de2c4;
+  --accent-rgb: 125, 226, 196;
+  --lyric-text: #f2fbff;
+  --lyric-rgb: 242, 251, 255;
+  --fs: 18.6px;
+  --orbit-duration: 48s;
+  --u: 0.7143;
+  --poster-d: 132.86px;
+  --halo-d: 140px;
+  --poster-lift: -15.7px;
+  --poster-title: 13.9px;
+  --poster-artist: 9.3px;
+  --poster-trans: 8.6px;
+  --poster-glyph: 39px;
+  --bars-top: 70px;
+  --bar-w: 3.14px;
+  --bar-h: 20px;
+  --bar-gap: 2.57px;
+}
+
+body {
+  position: relative;
+  display: block;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  opacity: 1 !important;
+  background: var(--panel-bg, rgba(10, 19, 32, 0.96)) !important;
+  box-shadow: var(--panel-shadow, 0 12px 34px rgba(0, 0, 0, 0.46), inset 0 0 0 1px rgba(242, 251, 255, 0.1)) !important;
+  color: var(--lyric-text);
+  font-family: var(--orbit-font, "Noto Sans SC"), "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  cursor: default;
+}
+
+/* Very soft coloured glass glow behind the poster. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(var(--accent-rgb), 0.11) 0%, rgba(var(--accent-rgb), 0.04) 34%, transparent 58%),
+    radial-gradient(circle at 24% 20%, rgba(var(--accent-rgb), 0.065), transparent 38%);
+  opacity: var(--aura-opacity, 1);
+  transition: opacity 0.4s ease;
+}
+body.no-bg::before { opacity: 0; }
+
+/* ── Thin circular tracks ─────────────────────────────────── */
+.rings {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.outer-track {
+  fill: none;
+  stroke: rgba(var(--lyric-rgb), 0.11);
+  stroke-width: 2.1;
+}
+.progress-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  transform-origin: 210px 210px;
+  filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.58));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+body.playing .progress-ring, body.paused .progress-ring { opacity: 0.96; }
+body.idle .progress-ring { opacity: 0; }
+body.no-progress .progress-ring { opacity: 0 !important; }
+.halo-track {
+  fill: none;
+  stroke: rgba(var(--accent-rgb), 0.22);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.4 5.2;
+}
+
+/* ── Orbiting lyric glyphs ────────────────────────────────── */
+.orbit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.orbit.spinning {
+  animation: orbitSpin var(--orbit-duration, 48s) linear infinite;
+  animation-play-state: paused;
+}
+body.playing .orbit.spinning { animation-play-state: running; }
+
+.glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: rgba(var(--lyric-rgb), 0.55);
+  font-family: var(--orbit-font, "Noto Sans SC"), "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  font-size: var(--fs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  pointer-events: none;
+  will-change: transform, color;
+  transform-origin: 50% 50%;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.34);
+  transition: color 0.24s ease, text-shadow 0.24s ease;
+}
+.glyph.space { opacity: 0; }
+.glyph.on {
+  color: var(--accent);
+  text-shadow: 0 0 11px rgba(var(--accent-rgb), 0.7), 0 0 2px rgba(var(--accent-rgb), 0.5);
+}
+.glyph.enter {
+  animation: glyphIn 0.5s cubic-bezier(0.2, 0.82, 0.28, 1) both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+body.idle .glyph {
+  color: rgba(var(--accent-rgb), 0.55);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.16);
+}
+
+/* ── Poster, overlayed song info, and equalizer below it ─── */
+.core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  isolation: isolate;
+  transition: opacity 0.3s ease;
+}
+body.no-header .core { display: none; }
+body.idle .core { opacity: 0.92; }
+
+/* softly glowing ring hugging the poster */
+.core::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--poster-lift);
+  z-index: 0;
+  width: var(--halo-d);
+  height: var(--halo-d);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(from 22deg, var(--accent), rgba(var(--accent-rgb), 0.12) 32%, var(--accent) 65%, rgba(var(--accent-rgb), 0.14));
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.4));
+  opacity: 0.8;
+  animation: haloSpin 12s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 0.4s ease;
+}
+body.playing .core::before { animation-play-state: running; opacity: 1; }
+body.paused .core::before { opacity: 0.46; }
+body.idle .core::before { animation: none; opacity: 0.55; }
+
+.poster {
+  position: absolute;
+  left: 0;
+  top: var(--poster-lift);
+  display: block;
+  width: var(--poster-d);
+  height: var(--poster-d);
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(145deg, #153746, #0c1a2a 62%, #11142b);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+}
+.poster img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.poster img[hidden] { display: none; }
+.poster-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--lyric-text);
+  font-size: var(--poster-glyph);
+  line-height: 1;
+  text-shadow: 0 0 15px rgba(var(--accent-rgb), 0.55);
+}
+.poster-fallback[hidden] { display: none; }
+.poster-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 10, 18, 0) 35%, rgba(4, 10, 18, 0.42) 55%, rgba(4, 11, 19, 0.95) 100%);
+}
+.poster-caption {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  bottom: 10.5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.song {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: var(--orbit-font, "Noto Sans SC"), "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  font-size: var(--poster-title);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0.035em;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+.artist {
+  display: block;
+  max-width: 100%;
+  margin-top: 1px;
+  overflow: hidden;
+  color: rgba(var(--lyric-rgb), 0.77);
+  font-family: var(--orbit-font, "Noto Sans SC"), "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  font-size: var(--poster-artist);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: 0.025em;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+.translation {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 1px;
+  overflow: hidden;
+  color: rgba(var(--lyric-rgb), 0.64);
+  font-family: var(--orbit-font, "Noto Sans SC"), "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  font-size: var(--poster-trans);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.translation[hidden] { display: none !important; }
+body.no-trans .translation { display: none !important; }
+
+/* Seven little equalizer bars, below the poster and inside the lyric orbit. */
+.eq {
+  position: absolute;
+  left: 0;
+  top: var(--bars-top);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bar-gap);
+  height: var(--bar-h);
+  transform: translate(-50%, -50%);
+  opacity: 0.38;
+  transition: opacity 0.35s ease;
+}
+.eq i {
+  display: block;
+  width: var(--bar-w);
+  height: var(--bar-h);
+  border-radius: 999px;
+  background: linear-gradient(to top, rgba(var(--accent-rgb), 0.42), var(--accent));
+  box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.34);
+  transform: scaleY(var(--bar, 0.28));
+  transform-origin: 50% 100%;
+}
+.eq i:nth-child(1) { --bar: 0.30; }
+.eq i:nth-child(2) { --bar: 0.55; }
+.eq i:nth-child(3) { --bar: 0.40; }
+.eq i:nth-child(4) { --bar: 0.78; }
+.eq i:nth-child(5) { --bar: 0.48; }
+.eq i:nth-child(6) { --bar: 0.88; }
+.eq i:nth-child(7) { --bar: 0.34; }
+body.playing .eq { opacity: 0.97; }
+body.playing .eq i { animation: beat 0.72s ease-in-out infinite alternate; }
+body.playing .eq i:nth-child(2) { animation-duration: 0.54s; animation-delay: -0.3s; }
+body.playing .eq i:nth-child(3) { animation-duration: 0.83s; animation-delay: -0.18s; }
+body.playing .eq i:nth-child(4) { animation-duration: 0.61s; animation-delay: -0.42s; }
+body.playing .eq i:nth-child(5) { animation-duration: 0.76s; animation-delay: -0.24s; }
+body.playing .eq i:nth-child(6) { animation-duration: 0.58s; animation-delay: -0.12s; }
+body.playing .eq i:nth-child(7) { animation-duration: 0.79s; animation-delay: -0.36s; }
+
+@keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes haloSpin { to { transform: rotate(360deg); } }
+@keyframes glyphIn {
+  from { opacity: 0; filter: blur(2.5px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@keyframes beat {
+  0% { transform: scaleY(0.22); }
+  100% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit.spinning, .core::before, body.playing .eq i { animation: none !important; }
+  .glyph.enter { animation-duration: 0.01s; }
+}
+
+/* Clean poster finish: no overlay touches the artwork; just a crisp accent rim. */
+.core::before { display: none !important; }
+.poster {
+  box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), 0.56), 0 0 12px rgba(var(--accent-rgb), 0.20), 0 4px 12px rgba(0, 0, 0, 0.52) !important;
+}
+body.paused .poster { box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), 0.32), 0 4px 12px rgba(0, 0, 0, 0.52) !important; }
+/* Audio bars are part of the poster caption, beneath title & artist, fully inside the circle. */
+.poster-caption .eq {
+  position: relative;
+  left: auto;
+  top: auto;
+  z-index: 3;
+  flex: none;
+  height: var(--bar-h);
+  margin-top: var(--bars-margin, 4px);
+  transform: none;
+  opacity: 0.48;
+}
+body.playing .poster-caption .eq { opacity: 0.98; }
+body.paused .poster-caption .eq { opacity: 0.48; }
+body.idle .poster-caption .eq { opacity: 0.4; }
+.poster-caption .eq i { box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.42); }
+/* ── Poster-rim gradient progress: tightly wrapped lyrics + colourful progress on poster edge ── */
+:root {
+  --rim2: color-mix(in srgb, var(--accent) 28%, #38bdf8 72%);
+  --rim3: color-mix(in srgb, var(--accent) 14%, #a855f7 86%);
+  --rim-d: 207px;
+  --rim-w: 4.3px;
+  --rim-mid: 180deg;
+  --rim-end: 360deg;
+}
+.rings { display: none !important; }
+.core { z-index: 3; }
+.rim {
+  position: absolute;
+  left: 0;
+  top: var(--poster-lift);
+  z-index: 4;
+  display: block;
+  width: var(--rim-d);
+  height: var(--rim-d);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--rim-w) - 0.55px), #000 calc(100% - var(--rim-w) + 0.25px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--rim-w) - 0.55px), #000 calc(100% - var(--rim-w) + 0.25px));
+}
+.rim-track {
+  background: conic-gradient(from -90deg, var(--accent), var(--rim2) 34%, var(--rim3) 68%, var(--accent));
+  opacity: 0.20;
+}
+.rim-progress {
+  background: conic-gradient(from -90deg, var(--accent) 0deg, var(--rim2) var(--rim-mid, 180deg), var(--rim3) var(--rim-end, 360deg), transparent var(--rim-end, 360deg), transparent 360deg);
+  filter: drop-shadow(0 0 3px rgba(var(--accent-rgb), 0.62));
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+body.playing .rim-progress, body.paused .rim-progress { opacity: 1; }
+body.idle .rim-progress { opacity: 0; }
+body.no-progress .rim-progress, body.no-progress .rim-track { opacity: 0 !important; }
+body.no-bg .rim { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.62)); }
+.poster {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+.poster-caption {
+  bottom: 10%;
+}
+.poster-caption .eq { opacity: 0.50; }
+body.playing .poster-caption .eq { opacity: 1; }
+/* ── Transparent floating finish: no dark glass disc, thick colourful rim, legible floating lyrics ── */
+:root { --rim-d: 208px; --rim-w: 12.6px; }
+body {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body::before { display: none !important; }
+.rim-track { opacity: 0.32; }
+.rim-progress { filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.72)); }
+.glyph {
+  color: rgba(var(--lyric-rgb), 0.82);
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96), 0 0 9px rgba(0, 0, 0, 0.78), 0 0 18px rgba(0, 0, 0, 0.46);
+}
+.glyph.on {
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.82), 0 0 3px rgba(var(--accent-rgb), 0.6), 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+body.idle .glyph {
+  color: rgba(var(--accent-rgb), 0.86);
+  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.42), 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+.poster {
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.58) !important;
+}
+/* ── Bouncing type: every character grooves, lit characters pop larger and brighter ── */
+:root { --pulse-lift: 3.6px; }
+.glyph .ink {
+  display: inline-block;
+  transform-origin: 50% 58%;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+body.playing .glyph:not(.space) .ink {
+  animation: inkGroove 1.08s cubic-bezier(0.42, 0.02, 0.54, 1) infinite;
+  animation-delay: calc(var(--i) * -0.085s);
+}
+body.playing .glyph.on:not(.space) .ink {
+  animation-name: inkPop;
+  animation-duration: 0.72s;
+  animation-timing-function: cubic-bezier(0.25, 0.7, 0.3, 1);
+  animation-delay: 0s;
+}
+body.paused .glyph .ink { animation: none !important; transform: translateY(0) scale(1); }
+@keyframes inkGroove {
+  0%, 100% { transform: translateY(0) scale(1); }
+  22% { transform: translateY(calc(var(--pulse-lift) * -0.72)) scale(1.13); }
+  46% { transform: translateY(0) scale(1); }
+  68% { transform: translateY(calc(var(--pulse-lift) * -0.34)) scale(1.055); }
+  84% { transform: translateY(0) scale(1); }
+}
+@keyframes inkPop {
+  0% { transform: translateY(0) scale(1); }
+  18% { transform: translateY(calc(var(--pulse-lift) * -1.28)) scale(1.32); }
+  40% { transform: translateY(0) scale(0.985); }
+  58% { transform: translateY(calc(var(--pulse-lift) * -0.52)) scale(1.13); }
+  78% { transform: translateY(0) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.playing .glyph .ink { animation: none !important; transform: none !important; }
+}
+/* ── Three-zone poster: title/artist on the top, clean artwork in the middle, equalizer at the bottom ── */
+.poster-shade {
+  background: linear-gradient(180deg,
+    rgba(4, 10, 18, 0.93) 0%,
+    rgba(4, 10, 18, 0.79) 15%,
+    rgba(4, 10, 18, 0.42) 29%,
+    rgba(4, 10, 18, 0.08) 43%,
+    rgba(4, 10, 18, 0.00) 54%,
+    rgba(4, 10, 18, 0.07) 65%,
+    rgba(4, 10, 18, 0.44) 82%,
+    rgba(4, 10, 18, 0.90) 100%);
+}
+.poster-caption {
+  top: 9.5%;
+  bottom: auto;
+  left: 15%;
+  right: 15%;
+  z-index: 2;
+}
+.poster-bars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8.2%;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.poster-bars .eq {
+  position: static;
+  left: auto;
+  top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bar-gap);
+  height: var(--bar-h);
+  margin: 0;
+  transform: none;
+  opacity: 0.56;
+  transition: opacity 0.35s ease;
+}
+body.playing .poster-bars .eq { opacity: 1; }
+body.paused .poster-bars .eq { opacity: 0.56; }
+body.idle .poster-bars .eq { opacity: 0.44; }
+.poster-bars .eq i { box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.5); }
+/* ── Proportions: upper 2/3 for song title & artist, lower 1/3 filled by a wide tall equalizer ── */
+.poster-shade {
+  background: linear-gradient(180deg,
+    rgba(4, 10, 18, 0.94) 0%,
+    rgba(4, 10, 18, 0.87) 18%,
+    rgba(4, 10, 18, 0.72) 33%,
+    rgba(4, 10, 18, 0.44) 47%,
+    rgba(4, 10, 18, 0.12) 60%,
+    rgba(4, 10, 18, 0.00) 68%,
+    rgba(4, 10, 18, 0.16) 74%,
+    rgba(4, 10, 18, 0.62) 86%,
+    rgba(4, 10, 18, 0.94) 100%);
+}
+.poster-caption {
+  top: 0;
+  bottom: auto;
+  left: 5%;
+  right: 5%;
+  height: 66.667%;
+  padding-top: 2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.poster-bars {
+  bottom: 16%;
+  align-items: flex-end;
+}
+.poster-bars .eq {
+  align-items: flex-end;
+  justify-content: center;
+  width: auto;
+  height: var(--bar-h);
+}
+.poster-bars .eq i {
+  box-shadow: 0 0 7px rgba(var(--accent-rgb), 0.52);
+}
+/* ── Equalizer basin: fills the entire lower third; feet follow the circular rim, tops reach the 2/3 seam ── */
+.poster-bars {
+  top: 66.667%;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  align-items: flex-end;
+}
+.poster-bars .eq {
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--bar-gap);
+}
+.poster-bars .eq i {
+  flex: none;
+  height: calc(100% - var(--bottom-inset, 0px));
+  margin-bottom: var(--bottom-inset, 0px);
+  transform-origin: 50% 100%;
+  border-radius: 999px;
+}
+.poster-bars .eq i:nth-child(1), .poster-bars .eq i:nth-child(7) { --bottom-inset: calc(50.05px * var(--u, 0.7143)); --bar: 0.58; }
+.poster-bars .eq i:nth-child(2), .poster-bars .eq i:nth-child(6) { --bottom-inset: calc(22.2px * var(--u, 0.7143)); --bar: 0.72; }
+.poster-bars .eq i:nth-child(3), .poster-bars .eq i:nth-child(5) { --bottom-inset: calc(8.3px * var(--u, 0.7143)); --bar: 0.66; }
+.poster-bars .eq i:nth-child(4) { --bottom-inset: calc(4px * var(--u, 0.7143)); --bar: 0.94; }
+.poster-bars .eq i:nth-child(7) { --bar: 0.56; }
+body.playing .poster-bars .eq i {
+  animation-name: beatFull;
+}
+@keyframes beatFull {
+  0% { transform: scaleY(0.46); }
+  100% { transform: scaleY(1); }
+}
+/* ── Two independent poster sections: upper 2/3 = song info over cover, lower 1/3 = dedicated equalizer deck ── */
+.poster-shade {
+  background:
+    radial-gradient(ellipse at 50% 96%, rgba(var(--accent-rgb), 0.20) 0%, rgba(var(--accent-rgb), 0.07) 32%, rgba(var(--accent-rgb), 0.00) 62%),
+    linear-gradient(180deg,
+      rgba(4, 10, 18, 0.72) 0%,
+      rgba(4, 10, 18, 0.52) 30%,
+      rgba(4, 10, 18, 0.48) 65.8%,
+      rgba(5, 14, 26, 0.93) 66.7%,
+      rgba(6, 16, 30, 0.96) 84%,
+      rgba(4, 11, 22, 0.98) 100%);
+}
+.poster::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66.667%;
+  z-index: 4;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.00) 0%, rgba(var(--accent-rgb), 0.26) 16%, rgba(var(--accent-rgb), 0.72) 50%, rgba(var(--accent-rgb), 0.26) 84%, rgba(var(--accent-rgb), 0.00) 100%);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.34);
+}
+.poster-caption {
+  top: 0;
+  bottom: 33.333%;
+  height: auto;
+  padding-top: 0;
+  justify-content: center;
+}
+.poster-bars {
+  top: 66.667%;
+  bottom: 0;
+}
+/* ── Sunset gradient equalizer: apricot → rose → violet, separate from the mint/blue rim ── */
+:root {
+  --bar-color-1: #ffb86b;
+  --bar-color-2: #ff5f9e;
+  --bar-color-3: #9d7bff;
+  --bar-glow-rgb: 255, 95, 158;
+}
+.poster-bars .eq i {
+  background: linear-gradient(to top, var(--bar-color-1) 0%, var(--bar-color-2) 52%, var(--bar-color-3) 100%) !important;
+  box-shadow: 0 0 8px rgba(var(--bar-glow-rgb), 0.46), 0 0 2px rgba(var(--bar-glow-rgb), 0.6) !important;
+}
+/* ── Requested sixths: info uses the top 2/6, equalizer owns the full lower 3/6, split at the horizontal midline ── */
+.poster-shade {
+  background:
+    radial-gradient(ellipse at 50% 96%, rgba(var(--accent-rgb), 0.21) 0%, rgba(var(--accent-rgb), 0.07) 33%, rgba(var(--accent-rgb), 0.00) 62%),
+    linear-gradient(180deg,
+      rgba(4, 10, 18, 0.76) 0%,
+      rgba(4, 10, 18, 0.58) 18%,
+      rgba(4, 10, 18, 0.50) 34%,
+      rgba(4, 10, 18, 0.25) 42%,
+      rgba(4, 10, 18, 0.14) 49.4%,
+      rgba(5, 14, 26, 0.94) 50.2%,
+      rgba(6, 16, 30, 0.97) 78%,
+      rgba(4, 11, 22, 0.985) 100%);
+}
+.poster::after {
+  top: 50%;
+  height: 1px;
+}
+.poster-caption {
+  top: 0;
+  bottom: 66.667%;
+  left: 8%;
+  right: 8%;
+  height: auto;
+  padding-top: 0;
+  padding-bottom: calc(3px * var(--u, 0.7143));
+  justify-content: flex-end;
+}
+.poster-bars {
+  top: 50%;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  align-items: flex-end;
+}
+/* ── Refined fifteen-bar ribbon equalizer: slim, closely packed, each bar has its own two-tone gradient ── */
+.poster-bars .eq {
+  gap: var(--bar-gap);
+  align-items: flex-end;
+}
+.poster-bars .eq i {
+  flex: none;
+  width: var(--bar-w);
+  height: calc(100% - var(--bottom-inset, 0px));
+  margin-bottom: var(--bottom-inset, 0px);
+  border-radius: 999px;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, var(--bar-from, #ffb86b) 0%, var(--bar-to, #9d7bff) 100%) !important;
+  box-shadow: 0 0 8px rgba(var(--bar-glow, 255, 95, 158), 0.42), 0 0 2px rgba(var(--bar-glow, 255, 95, 158), 0.55) !important;
+}
+body:not(.playing) .poster-bars .eq i {
+  transform: scaleY(calc(var(--hi, 0.8) * 0.60));
+}
+body.playing .poster-bars .eq i {
+  animation: barDance var(--dur, 0.72s) ease-in-out infinite alternate !important;
+  animation-delay: var(--delay, 0s) !important;
+}
+@keyframes barDance {
+  from { transform: scaleY(var(--lo, 0.2)); }
+  to { transform: scaleY(var(--hi, 0.9)); }
+}
+/* index 1–15, left to right; hi = maximum share of available height, centre bar reaches exactly half the poster */
+.poster-bars .eq i:nth-child(1)  { --hi: .46; --lo: .15; --dur: .86s; --delay: -.10s; --bottom-inset: calc(44.335px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(2)  { --hi: .60; --lo: .20; --dur: .72s; --delay: -.32s; --bottom-inset: calc(30.881px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(3)  { --hi: .52; --lo: .18; --dur: .94s; --delay: -.56s; --bottom-inset: calc(20.712px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(4)  { --hi: .74; --lo: .25; --dur: .66s; --delay: -.18s; --bottom-inset: calc(13.014px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(5)  { --hi: .64; --lo: .22; --dur: .82s; --delay: -.44s; --bottom-inset: calc(7.343px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(6)  { --hi: .86; --lo: .30; --dur: .58s; --delay: -.27s; --bottom-inset: calc(3.443px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(7)  { --hi: .76; --lo: .26; --dur: .78s; --delay: -.51s; --bottom-inset: calc(1.154px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(8)  { --hi: 1.00; --lo: .34; --dur: .70s; --delay: -.08s; --bottom-inset: 0px; }
+.poster-bars .eq i:nth-child(9)  { --hi: .84; --lo: .29; --dur: .62s; --delay: -.39s; --bottom-inset: calc(1.154px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(10) { --hi: .92; --lo: .32; --dur: .88s; --delay: -.21s; --bottom-inset: calc(3.443px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(11) { --hi: .68; --lo: .24; --dur: .56s; --delay: -.47s; --bottom-inset: calc(7.343px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(12) { --hi: .78; --lo: .27; --dur: .76s; --delay: -.15s; --bottom-inset: calc(13.014px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(13) { --hi: .56; --lo: .20; --dur: .90s; --delay: -.35s; --bottom-inset: calc(20.712px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(14) { --hi: .66; --lo: .23; --dur: .68s; --delay: -.53s; --bottom-inset: calc(30.881px * var(--u, 0.7143)); }
+.poster-bars .eq i:nth-child(15) { --hi: .48; --lo: .16; --dur: .84s; --delay: -.25s; --bottom-inset: calc(44.335px * var(--u, 0.7143)); }
+/* ── Resting silhouette at full designed weight; keep all gradient hues vivid when paused ── */
+body:not(.playing) .poster-bars .eq i {
+  transform: scaleY(var(--hi, 0.8));
+}
+.poster-bars .eq,
+body.paused .poster-bars .eq {
+  opacity: 0.96;
+}
+body.idle .poster-bars .eq {
+  opacity: 0.78;
+}
+/* ── Progress ring top priority: encircles the poster from outside, above every other layer; lyrics clear it ── */
+.core { z-index: 20 !important; }
+.rim {
+  z-index: 60 !important;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.55));
+}
+.rim-progress {
+  z-index: 61 !important;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.78));
+}
+body.playing .rim-progress, body.paused .rim-progress { opacity: 1 !important; }
+body.idle .rim-progress { opacity: 0 !important; }
+body.no-progress .rim-progress, body.no-progress .rim-track { opacity: 0 !important; }
+/* Song title + artist live inside the poster circle with a safe circular margin. */
+.poster-caption {
+  left: 13%;
+  right: 13%;
+  overflow: hidden;
+}
+.song {
+  max-width: 100%;
+  letter-spacing: 0.025em;
+  text-overflow: ellipsis;
+}
+.artist {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+/* ── Interlude palette: intro / instrumental / outro notes keep the highlighted palette ── */
+body.interlude .glyph {
+  color: rgba(var(--accent-rgb), 0.86);
+  text-shadow: 0 0 11px rgba(var(--accent-rgb), 0.48), 0 1px 4px rgba(0, 0, 0, 0.86);
+}
+body.interlude .poster-bars .eq { opacity: 0.96; }
+/* ── Two-line song title: keep one line when it fits; wrap once before using an ellipsis ── */
+.song.wrap {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+  line-height: 1.26;
+}
+/* Long titles may borrow the reserved breathing band in the upper half for their second line. */
+.poster-caption.wrap-title {
+  bottom: 56%;
+}
+.poster-caption.wrap-title .translation {
+  display: none !important;
+}
+/* ── Tapered two-line title: shorter first line, longer second line, measured ellipsis on overflow ── */
+.song.wrap {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  line-height: 1.26;
+}
+.song.wrap .song-line {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+}
+.song.wrap .song-line.first { /* intentionally shorter top line */ }
+.song.wrap .song-line.second { /* longer bottom line */ }
+/* ── Hover control pod: appears only while the pointer is over the circular poster ── */
+.poster {
+  pointer-events: auto;
+  cursor: default;
+}
+.poster-controls {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5px * var(--u, 0.7143));
+  padding: calc(6px * var(--u, 0.7143)) calc(12px * var(--u, 0.7143));
+  border-radius: 999px;
+  background: rgba(5, 13, 24, 0.76);
+  border: 1px solid rgba(var(--accent-rgb, 125, 226, 196), 0.34);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0 18px rgba(var(--accent-rgb, 125, 226, 196), 0.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.88);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.78, 0.28, 1.12), visibility 0.18s linear;
+  will-change: opacity, transform;
+}
+.poster:hover .poster-controls,
+.poster:focus-within .poster-controls {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.poster-controls .ctl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(46px * var(--u, 0.7143));
+  height: calc(46px * var(--u, 0.7143));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: transparent;
+  color: rgba(var(--lyric-rgb, 242, 251, 255), 0.92);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.poster-controls .ctl svg {
+  display: block;
+  width: calc(24px * var(--u, 0.7143));
+  height: calc(24px * var(--u, 0.7143));
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.poster-controls .ctl-prev:hover:not(:disabled),
+.poster-controls .ctl-next:hover:not(:disabled) { background: rgba(255, 255, 255, 0.13); color: #ffffff; }
+.poster-controls .ctl-prev:active:not(:disabled),
+.poster-controls .ctl-next:active:not(:disabled) { transform: scale(0.9); background: rgba(var(--accent-rgb, 125, 226, 196), 0.2); }
+.poster-controls .ctl-play {
+  width: calc(54px * var(--u, 0.7143));
+  height: calc(54px * var(--u, 0.7143));
+  color: #07131d;
+  background: linear-gradient(135deg, var(--accent, #7de2c4) 0%, var(--rim2, #76d6f2) 100%);
+  box-shadow: 0 2px 10px rgba(var(--accent-rgb, 125, 226, 196), 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+.poster-controls .ctl-play:hover:not(:disabled) { filter: brightness(1.1); transform: scale(1.06); }
+.poster-controls .ctl-play:active:not(:disabled) { transform: scale(0.93); }
+.poster-controls .ctl-play .ico { width: calc(25px * var(--u, 0.7143)); height: calc(25px * var(--u, 0.7143)); }
+.poster-controls .ctl-play .ico-play path { fill: currentColor; stroke: currentColor; stroke-width: 1.3; }
+.poster-controls .ctl-play .ico-pause rect { fill: currentColor; stroke: none; }
+.poster-controls .ctl-play .ico-pause { display: none; }
+.poster-controls .ctl-play.is-playing .ico-play { display: none; }
+.poster-controls .ctl-play.is-playing .ico-pause { display: block; }
+.poster-controls .ctl:focus-visible { box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 125, 226, 196), 0.92); }
+.poster-controls .ctl:disabled { opacity: 0.28; cursor: default; filter: saturate(0.45); }
+.poster-controls .ctl.busy { opacity: 0.55; pointer-events: none; }
+/* ── Refined liquid-glass controls: neutral frosted pod, dimensional pearls, glossy accent play key ── */
+.poster-controls {
+  gap: calc(6px * var(--u, 0.7143));
+  padding: calc(8px * var(--u, 0.7143)) calc(13px * var(--u, 0.7143));
+  background:
+    radial-gradient(120% 150% at 18% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, rgba(23, 36, 52, 0.72) 0%, rgba(12, 22, 36, 0.83) 52%, rgba(5, 12, 23, 0.91) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 2px 7px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  opacity: 0;
+  transform: translate(-50%, -45%) scale(0.88);
+  transition: opacity 0.19s ease, transform 0.26s cubic-bezier(0.2, 0.82, 0.24, 1.1), visibility 0.19s linear;
+}
+.poster-controls::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.025) 38%, rgba(255, 255, 255, 0) 58%);
+}
+.poster:hover .poster-controls,
+.poster:focus-within .poster-controls {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.poster-controls .ctl { z-index: 1; }
+.poster-controls .ctl svg {
+  fill: currentColor;
+  stroke: none;
+}
+.poster-controls .ctl-prev svg { transform: translateX(-0.3px); }
+.poster-controls .ctl-next svg { transform: scaleX(-1) translateX(-0.3px); }
+.poster-controls .ctl-prev,
+.poster-controls .ctl-next {
+  width: calc(44px * var(--u, 0.7143));
+  height: calc(44px * var(--u, 0.7143));
+  color: rgba(var(--lyric-rgb, 242, 251, 255), 0.9);
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.075) 52%, rgba(255, 255, 255, 0.035) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.125);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1.5px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+.poster-controls .ctl-prev svg,
+.poster-controls .ctl-next svg {
+  width: calc(21px * var(--u, 0.7143));
+  height: calc(21px * var(--u, 0.7143));
+}
+.poster-controls .ctl-prev:hover:not(:disabled),
+.poster-controls .ctl-next:hover:not(:disabled) {
+  color: #ffffff;
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.28) 0%, rgba(var(--accent-rgb, 125, 226, 196), 0.2) 55%, rgba(var(--accent-rgb, 125, 226, 196), 0.1) 100%);
+  border-color: rgba(var(--accent-rgb, 125, 226, 196), 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1.5px 2px rgba(0, 0, 0, 0.18), 0 3px 10px rgba(0, 0, 0, 0.28), 0 0 12px rgba(var(--accent-rgb, 125, 226, 196), 0.16);
+  transform: translateY(-0.7px) scale(1.07);
+}
+.poster-controls .ctl-prev:active:not(:disabled),
+.poster-controls .ctl-next:active:not(:disabled) {
+  transform: scale(0.92);
+  background: rgba(var(--accent-rgb, 125, 226, 196), 0.22);
+}
+.poster-controls .ctl-play {
+  width: calc(54px * var(--u, 0.7143));
+  height: calc(54px * var(--u, 0.7143));
+  color: #061722;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.2) 24%, rgba(255, 255, 255, 0) 48%),
+    linear-gradient(145deg, #a9f8e5 0%, var(--accent, #7de2c4) 36%, var(--rim2, #71c9f4) 100%);
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb, 125, 226, 196), 0.36), 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.72), inset 0 -3px 5px rgba(3, 38, 47, 0.22);
+  transition: transform 0.17s cubic-bezier(0.2, 0.8, 0.3, 1.15), filter 0.17s ease, box-shadow 0.17s ease, opacity 0.17s ease;
+}
+.poster-controls .ctl-play .ico {
+  width: calc(25px * var(--u, 0.7143));
+  height: calc(25px * var(--u, 0.7143));
+  fill: currentColor;
+  stroke: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.22));
+}
+.poster-controls .ctl-play .ico-pause rect { fill: currentColor; stroke: none; }
+.poster-controls .ctl-play:hover:not(:disabled) {
+  filter: brightness(1.055) saturate(1.05);
+  transform: translateY(-0.7px) scale(1.07);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb, 125, 226, 196), 0.46), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -3px 5px rgba(3, 38, 47, 0.2);
+}
+.poster-controls .ctl-play:active:not(:disabled) {
+  filter: brightness(0.96);
+  transform: scale(0.94);
+}
+.poster-controls .ctl:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 125, 226, 196), 0.92), 0 0 0 5px rgba(var(--accent-rgb, 125, 226, 196), 0.18);
+}
+.poster-controls .ctl:disabled {
+  opacity: 0.3;
+  filter: saturate(0.35) brightness(0.82);
+  box-shadow: none;
+  cursor: default;
+}
+.poster-controls .ctl.busy { opacity: 0.55; pointer-events: none; }
+/* ── Full-poster invisible control zones: no pod, no button backgrounds, three hit areas cover the entire poster ── */
+.poster-controls {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 9;
+  display: grid !important;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: none !important;
+  transition: opacity 0.2s ease, visibility 0.2s linear;
+  overflow: hidden;
+}
+.poster-controls::before { display: none !important; }
+.poster:hover .poster-controls,
+.poster:focus-within .poster-controls {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none !important;
+}
+.poster-controls .ctl,
+.poster-controls .ctl-prev,
+.poster-controls .ctl-next,
+.poster-controls .ctl-play {
+  position: relative !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.18s ease;
+}
+.poster-controls .ctl::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76%;
+  aspect-ratio: 1;
+  max-width: calc(112px * var(--u, 0.7143));
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.72);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 42%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+.poster-controls .ctl-play::before {
+  background: radial-gradient(circle, rgba(var(--accent-rgb, 125, 226, 196), 0.25) 0%, rgba(var(--accent-rgb, 125, 226, 196), 0.08) 42%, rgba(var(--accent-rgb, 125, 226, 196), 0) 70%);
+}
+.poster-controls .ctl:hover:not(:disabled)::before { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.poster-controls .ctl svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  fill: currentColor;
+  stroke: none;
+  overflow: visible;
+  pointer-events: none;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.18), filter 0.18s ease, opacity 0.18s ease;
+}
+.poster-controls .ctl-prev svg,
+.poster-controls .ctl-next svg {
+  width: calc(46px * var(--u, 0.7143)) !important;
+  height: calc(46px * var(--u, 0.7143)) !important;
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+}
+.poster-controls .ctl-next svg { transform: scaleX(-1) !important; }
+.poster-controls .ctl-prev:hover:not(:disabled) svg,
+.poster-controls .ctl-next:hover:not(:disabled) svg {
+  color: #ffffff;
+  transform: scale(1.16) !important;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 8px rgba(var(--accent-rgb, 125, 226, 196), 0.42));
+}
+.poster-controls .ctl-next:hover:not(:disabled) svg { transform: scaleX(-1) scale(1.16) !important; }
+.poster-controls .ctl-prev:active:not(:disabled) svg,
+.poster-controls .ctl-next:active:not(:disabled) svg { opacity: 0.7; }
+.poster-controls .ctl-next:active:not(:disabled) svg { transform: scaleX(-1) scale(0.9) !important; }
+.poster-controls .ctl-prev:active:not(:disabled) svg { transform: scale(0.9) !important; }
+.poster-controls .ctl-play {
+  color: var(--accent, #7de2c4) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  filter: none !important;
+}
+.poster-controls .ctl-play .ico {
+  width: calc(82px * var(--u, 0.7143)) !important;
+  height: calc(82px * var(--u, 0.7143)) !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  filter: drop-shadow(0 0 9px rgba(var(--accent-rgb, 125, 226, 196), 0.52)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.68)) !important;
+}
+.poster-controls .ctl-play .ico-pause rect { fill: currentColor !important; stroke: none !important; }
+.poster-controls .ctl-play:hover:not(:disabled) {
+  color: #aefbea !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+.poster-controls .ctl-play:hover:not(:disabled) .ico {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 13px rgba(var(--accent-rgb, 125, 226, 196), 0.72)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.62)) !important;
+}
+.poster-controls .ctl-play:active:not(:disabled) .ico { transform: scale(0.92); opacity: 0.82; }
+.poster-controls .ctl:disabled { opacity: 0.28 !important; filter: grayscale(0.35) !important; cursor: default; }
+.poster-controls .ctl.busy { opacity: 0.55 !important; pointer-events: none; }
+.poster-controls .ctl:focus-visible::before { opacity: 1; transform: translate(-50%, -50%) scale(1); box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb, 125, 226, 196), 0.8); }
+/* ── Flush equalizer feet: extend each bar below the poster edge; the circular clip trims them exactly on the rim ── */
+.poster-bars .eq i {
+  --bottom-inset: calc(-60px * var(--u, 0.7143)) !important;
+}
+/* ── Flush bars, fixed feet: bottom is anchored past the circular rim; only the top edge dances via clip reveal ── */
+.poster-bars .eq i {
+  --bar-tail: calc(60px * var(--u, 0.7143));
+  transform: none !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(to top,
+    var(--bar-from, #ffb86b) 0,
+    var(--bar-from, #ffb86b) var(--bar-tail),
+    var(--bar-to, #9d7bff) calc(196px * var(--u, 0.7143))) !important;
+  clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0);
+}
+body:not(.playing) .poster-bars .eq i {
+  transform: none !important;
+  clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0) !important;
+}
+body.playing .poster-bars .eq i {
+  animation-name: barReveal !important;
+}
+@keyframes barReveal {
+  from { clip-path: inset(calc((1 - var(--lo, 0.2)) * 69.388%) 0 0 0); }
+  to   { clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0); }
+}
+/* ── Rounded progress arc caps: circular ends across the full band thickness, matching gradient start/finish colours ── */
+.rim-progress::before,
+.rim-progress::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: var(--rim-w);
+  height: var(--rim-w);
+  margin-left: calc(var(--rim-w) * -0.5);
+  margin-top: calc(var(--rim-w) * -0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: var(--rim-cap-opacity, 0);
+  transition: opacity 0.12s linear;
+}
+.rim-progress::before {
+  background: var(--accent, #7de2c4);
+  transform: translate(0px, calc(var(--rim-w) * 0.5 - var(--rim-d) * 0.5));
+}
+.rim-progress::after {
+  background: var(--rim3, #9d7bff);
+  transform: translate(var(--cap-x, 0px), var(--cap-y, calc(var(--rim-w) * 0.5 - var(--rim-d) * 0.5)));
+}
+/* ── Canvas stroke progress: true round line caps generated by the arc stroke itself, cyclic gradient closes cleanly ── */
+.rim-progress {
+  background: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  filter: none !important;
+  overflow: visible !important;
+}
+.rim-progress::before,
+.rim-progress::after { display: none !important; }
+#rimCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
