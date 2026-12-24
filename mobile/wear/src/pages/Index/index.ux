@@ -1,0 +1,87 @@
+<template>
+  <div class="screen" onclick="nextDemo">
+    <div class="ring">
+      <div class="glass">
+        <text class="brand">环映歌词</text>
+        <text class="title">{{title}}</text>
+        <text class="artist">{{artist}}</text>
+        <div class="bars">
+          <div class="b b1" style="height: {{h1}}px"></div>
+          <div class="b b2" style="height: {{h2}}px"></div>
+          <div class="b b3" style="height: {{h3}}px"></div>
+          <div class="b b4" style="height: {{h4}}px"></div>
+          <div class="b b5" style="height: {{h5}}px"></div>
+          <div class="b b6" style="height: {{h6}}px"></div>
+          <div class="b b7" style="height: {{h7}}px"></div>
+          <div class="b b8" style="height: {{h8}}px"></div>
+          <div class="b b9" style="height: {{h9}}px"></div>
+          <div class="b b10" style="height: {{h10}}px"></div>
+          <div class="b b11" style="height: {{h11}}px"></div>
+          <div class="b b12" style="height: {{h12}}px"></div>
+          <div class="b b13" style="height: {{h13}}px"></div>
+          <div class="b b14" style="height: {{h14}}px"></div>
+          <div class="b b15" style="height: {{h15}}px"></div>
+        </div>
+      </div>
+    </div>
+    <text class="lyric">{{lyric}}</text>
+    <text class="hint">{{mode}}</text>
+  </div>
+</template>
+
+<script>
+import fetch from '@system.fetch'
+const DEMO = [
+  ['晚风告白', '亚明', '街灯璀璨照亮了谁的无奈'],
+  ['如约而至', '许嵩', '等到烟火清凉 我们如约而至'],
+  ['环映歌词', '许愿式编程', '许个愿 让音乐绕着表盘发光']
+]
+const BASE = [20, 28, 34, 44, 56, 72, 92, 108, 84, 66, 50, 40, 32, 24, 18]
+export default {
+  private: {
+    title: '环映歌词', artist: '红米 Watch 6 全屏版', lyric: '点击屏幕切换预览 · 等待手机同步',
+    mode: 'DEMO · 432 × 514', demo: 0,
+    h1:20,h2:28,h3:34,h4:44,h5:56,h6:72,h7:92,h8:108,h9:84,h10:66,h11:50,h12:40,h13:32,h14:24,h15:18
+  },
+  onInit() {
+    this.tick = setInterval(() => this.animate(), 220)
+    this.poll = setInterval(() => this.sync(), 800)
+  },
+  onDestroy() { clearInterval(this.tick); clearInterval(this.poll) },
+  nextDemo() {
+    this.demo = (this.demo + 1) % DEMO.length
+    const d = DEMO[this.demo]
+    this.title = d[0]; this.artist = d[1]; this.lyric = d[2]
+  },
+  animate() {
+    for (let i = 1; i <= 15; i++) {
+      const base = BASE[i - 1]
+      const h = Math.max(10, Math.min(112, Math.round(base * (0.55 + Math.random() * 0.65))))
+      this['h' + i] = h
+    }
+  },
+  sync() {
+    // Phone companion exposes GET http://PHONE_IP:17860/state (same Wi-Fi).
+    // Set the address in storage once; demo mode remains active otherwise.
+    return fetch.fetch({ url: 'http://127.0.0.1:17860/state', timeout: 350, success: (r) => {
+      try { const s = JSON.parse(r.data); this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric; this.mode = s.playing ? '与手机同步中' : '手机已暂停' } catch (e) {}
+    }, fail: () => { this.mode = 'DEMO · 432 × 514' } })
+  }
+}
+</script>
+
+<style>
+.screen { width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; background-color: #050911; }
+.ring { width: 392px; height: 392px; border-radius: 196px; border-width: 20px; border-color: #69d8d2; background-color: #69d8d2; align-items: center; justify-content: center; }
+.glass { width: 352px; height: 352px; border-radius: 176px; background-color: #101c35; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 34px; }
+.brand { color: #79e2c8; font-size: 14px; font-weight: bold; }
+.title { color: #f4fbff; font-size: 32px; font-weight: bold; margin-top: 8px; }
+.artist { color: #aab8d3; font-size: 19px; margin-top: 4px; }
+.bars { width: 260px; height: 125px; flex-direction: row; align-items: flex-end; justify-content: center; margin-top: 14px; }
+.b { width: 13px; margin-left: 2px; margin-right: 2px; border-radius: 7px; }
+.b1 { background-color: #ffb86b; } .b2 { background-color: #ffae76; } .b3 { background-color: #ffa180; } .b4 { background-color: #ff938d; } .b5 { background-color: #ff8a9b; }
+.b6 { background-color: #ff7da8; } .b7 { background-color: #ff70b2; } .b8 { background-color: #ff62bc; } .b9 { background-color: #f565c4; } .b10 { background-color: #df6dcb; }
+.b11 { background-color: #c678d0; } .b12 { background-color: #ad80d8; } .b13 { background-color: #9987df; } .b14 { background-color: #8b8de5; } .b15 { background-color: #7f93ea; }
+.lyric { color: #72e0c4; font-size: 25px; font-weight: bold; margin-top: 14px; }
+.hint { color: #667897; font-size: 14px; margin-top: 8px; }
+</style>

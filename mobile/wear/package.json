@@ -1,0 +1,11 @@
+{
+  "name": "orbit-lyrics-wear",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": {
+    "build": "aiot-toolkit build"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "2.0.5"
+  }
+}

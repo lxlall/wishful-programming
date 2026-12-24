@@ -1,0 +1,6 @@
+<script>
+export default {
+  onCreate() { console.log('[OrbitLyrics Wear] created') },
+  onError(e) { console.log('[OrbitLyrics Wear] error ' + e) }
+}
+</script>

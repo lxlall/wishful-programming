@@ -1,0 +1,14 @@
+{
+  "package": "com.orbitlyrics.wear",
+  "name": "环映歌词",
+  "icon": "/Common/icon.png",
+  "versionName": "1.4.0",
+  "versionCode": 1,
+  "minAPILevel": 2,
+  "deviceTypeList": ["watch"],
+  "features": [{"name": "system.fetch"}, {"name": "system.storage"}],
+  "permissions": [],
+  "config": {"logLevel": "debug", "designWidth": 432},
+  "router": {"entry": "pages/Index", "pages": {"pages/Index": {"component": "index", "path": "/"}}},
+  "display": {"backgroundColor": "#050911"}
+}
