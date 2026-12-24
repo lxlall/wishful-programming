@@ -25,7 +25,7 @@
       </div>
     </div>
     <text class="lyric">{{lyric}}</text>
-    <text class="hint">{{mode}}</text>
+    <text class="hint">{{mode}} · {{timeText}}</text>
   </div>
 </template>
 
@@ -40,7 +40,7 @@ const BASE = [20, 28, 34, 44, 56, 72, 92, 108, 84, 66, 50, 40, 32, 24, 18]
 export default {
   private: {
     title: '环映歌词', artist: '红米 Watch 6 全屏版', lyric: '点击屏幕切换预览 · 等待手机同步',
-    mode: 'DEMO · 432 × 514', demo: 0,
+    mode: 'DEMO · 点击切换', demo: 0, connected: false, playing: true, basePos: 0, baseAt: 0, timeText: '00:00',
     h1:20,h2:28,h3:34,h4:44,h5:56,h6:72,h7:92,h8:108,h9:84,h10:66,h11:50,h12:40,h13:32,h14:24,h15:18
   },
   onInit() {
@@ -49,11 +49,18 @@ export default {
   },
   onDestroy() { clearInterval(this.tick); clearInterval(this.poll) },
   nextDemo() {
+    this.connected = false; this.playing = true; this.mode = 'DEMO · 点击切换'
     this.demo = (this.demo + 1) % DEMO.length
     const d = DEMO[this.demo]
     this.title = d[0]; this.artist = d[1]; this.lyric = d[2]
   },
   animate() {
+    if (this.connected && !this.playing) return
+    if (this.connected && this.playing) {
+      const t = Math.max(0, this.basePos + Date.now() - this.baseAt)
+      const sec = Math.floor(t / 1000)
+      this.timeText = (sec < 600 ? '0' : '') + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)
+    }
     for (let i = 1; i <= 15; i++) {
       const base = BASE[i - 1]
       const h = Math.max(10, Math.min(112, Math.round(base * (0.55 + Math.random() * 0.65))))
@@ -64,8 +71,8 @@ export default {
     // Phone companion exposes GET http://192.168.1.78:17860/state on the current home Wi-Fi.
     // Set the address in storage once; demo mode remains active otherwise.
     return fetch.fetch({ url: 'http://192.168.1.78:17860/state', timeout: 350, success: (r) => {
-      try { const s = JSON.parse(r.data); this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric; this.mode = s.playing ? '与手机同步中' : '手机已暂停' } catch (e) {}
-    }, fail: () => { this.mode = 'DEMO · 432 × 514' } })
+      try { const s = JSON.parse(r.data); if (!s.ok || !s.available) { this.connected = false; this.playing = true; this.mode = '等酷狗播放 · 演示'; return } this.connected = true; this.playing = !!s.playing; this.basePos = s.position || 0; this.baseAt = Date.now(); this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric; this.mode = s.playing ? '手机酷狗同步中' : '手机已暂停' } catch (e) {}
+    }, fail: () => { this.connected = false; this.playing = true; this.mode = '未连接手机 · 演示' } })
   }
 }
 </script>
