@@ -71,7 +71,7 @@ public class KugouListener extends NotificationListenerService {
 
   private String httpGet(String address) throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-    c.setConnectTimeout(3500); c.setReadTimeout(4500);
+    c.setConnectTimeout(1500); c.setReadTimeout(2200);
     c.setRequestProperty("User-Agent", "Mozilla/5.0");
     c.setRequestProperty("Referer", "https://music.163.com/");
     try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -109,7 +109,7 @@ public class KugouListener extends NotificationListenerService {
       if (songs == null || songs.length() == 0) return;
       long id = 0; String lrc = "";
       // Covers sometimes have only unsynced plain lyrics. Try the next catalogue match.
-      for (int i = 0; i < songs.length(); i++) {
+      for (int i = 0; i < Math.min(4, songs.length()); i++) {
         long candidate = songs.getJSONObject(i).getLong("id");
         JSONObject res = new JSONObject(httpGet("https://music.163.com/api/song/lyric?id=" + candidate + "&lv=-1&kv=-1&tv=-1"));
         String text = res.getJSONObject("lrc").optString("lyric", "");
