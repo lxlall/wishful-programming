@@ -31,6 +31,7 @@
 
 <script>
 import fetch from '@system.fetch'
+import brightness from '@system.brightness'
 const DEMO = [
   ['晚风告白', '亚明', '街灯璀璨照亮了谁的无奈'],
   ['如约而至', '许嵩', '等到烟火清凉 我们如约而至'],
@@ -44,10 +45,14 @@ export default {
     h1:20,h2:28,h3:34,h4:44,h5:56,h6:72,h7:92,h8:108,h9:84,h10:66,h11:50,h12:40,h13:32,h14:24,h15:18
   },
   onInit() {
+    this.keepAwake()
     this.tick = setInterval(() => this.animate(), 220)
     this.poll = setInterval(() => this.sync(), 800)
   },
   onDestroy() { clearInterval(this.tick); clearInterval(this.poll) },
+  onHide() { try { brightness.setKeepScreenOn({ keepScreenOn: false }) } catch (e) {} },
+  onShow() { this.keepAwake() },
+  keepAwake() { try { brightness.setKeepScreenOn({ keepScreenOn: true, success: () => console.log('[OrbitLyrics Wear] keepScreenOn=true'), fail: (d, code) => console.log('[OrbitLyrics Wear] keepScreenOn fail ' + code) }) } catch (e) { console.log('[OrbitLyrics Wear] brightness unavailable ' + e) } },
   nextDemo() {
     this.connected = false; this.playing = true; this.mode = 'DEMO · 点击切换'
     this.demo = (this.demo + 1) % DEMO.length
