@@ -1,4 +1,4 @@
-# 环映歌词 OrbitLyrics
+# 许愿式编程 · 环映歌词 OrbitLyrics
 
 Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑海报：歌名和作者在上半部，15 根渐变音律柱在下半部，歌词沿圆环逐字点亮，最外圈是带圆头的渐变播放进度条。鼠标移到海报上会出现上一首、播放/暂停、下一首三个透明按钮。
 
@@ -12,7 +12,7 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 打开 GitHub 的 **Releases（发行版）** 页面：
 
-**https://github.com/lxlall/orbit-lyrics/releases/latest**
+**https://github.com/lxlall/wishful-programming/releases/latest**
 
 在最新版本的 **Assets** 下点击下载：
 
@@ -22,7 +22,7 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 也可以直接访问下载地址：
 
-`https://github.com/lxlall/orbit-lyrics/releases/download/v4.4.0/OrbitLyrics-4.4.0-win32-x64.zip`
+`https://github.com/lxlall/wishful-programming/releases/download/v4.4.0/OrbitLyrics-4.4.0-win32-x64.zip`
 
 ### 电脑要求
 
