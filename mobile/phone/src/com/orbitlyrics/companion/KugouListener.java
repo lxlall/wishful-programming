@@ -40,6 +40,8 @@ public class KugouListener extends NotificationListenerService {
           Socket s = ss.accept();
           s.setSoTimeout(1800);
           try {
+            String peer = s.getInetAddress() != null ? s.getInetAddress().getHostAddress() : "unknown";
+            if (!"127.0.0.1".equals(peer)) android.util.Log.i("OrbitLyrics", "http peer=" + peer);
             BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
             String line, first = "";
             while ((line = r.readLine()) != null && !line.isEmpty()) { if (first.isEmpty()) first = line; }
