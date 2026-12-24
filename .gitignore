@@ -40,3 +40,7 @@ Desktop.ini
 .env.*
 secrets/
 certs/
+mobile/android-sdk/
+mobile/.temp_wear/
+*.jks
+*.keystore

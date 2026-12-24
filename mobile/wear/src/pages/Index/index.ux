@@ -61,9 +61,9 @@ export default {
     }
   },
   sync() {
-    // Phone companion exposes GET http://PHONE_IP:17860/state (same Wi-Fi).
+    // Phone companion exposes GET http://192.168.1.78:17860/state on the current home Wi-Fi.
     // Set the address in storage once; demo mode remains active otherwise.
-    return fetch.fetch({ url: 'http://127.0.0.1:17860/state', timeout: 350, success: (r) => {
+    return fetch.fetch({ url: 'http://192.168.1.78:17860/state', timeout: 350, success: (r) => {
       try { const s = JSON.parse(r.data); this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric; this.mode = s.playing ? '与手机同步中' : '手机已暂停' } catch (e) {}
     }, fail: () => { this.mode = 'DEMO · 432 × 514' } })
   }
