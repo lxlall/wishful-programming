@@ -43,10 +43,7 @@ public class KugouListener extends NotificationListenerService {
             BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
             String line, first = "";
             while ((line = r.readLine()) != null && !line.isEmpty()) { if (first.isEmpty()) first = line; }
-            if (first.contains("action=play")) control("play");
-            else if (first.contains("action=pause")) control("pause");
-            else if (first.contains("action=next")) control("next");
-            else if (first.contains("action=previous")) control("previous");
+            // Read-only service: transport commands are intentionally not exposed over LAN.
             byte[] body = readState().getBytes(StandardCharsets.UTF_8);
             String h = "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: " + body.length + "\r\n\r\n";
             s.getOutputStream().write(h.getBytes(StandardCharsets.UTF_8));
