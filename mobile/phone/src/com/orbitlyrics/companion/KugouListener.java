@@ -1,29 +1,150 @@
 package com.orbitlyrics.companion;
 
 import android.content.ComponentName;
-import android.service.notification.NotificationListenerService;
-import android.media.session.*;
 import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 import android.os.SystemClock;
+import android.service.notification.NotificationListenerService;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
+import java.util.*;
+import java.util.regex.*;
 
+/** No-root companion: reads Kugou's public Android media session and provides a LAN JSON endpoint. */
 public class KugouListener extends NotificationListenerService {
-  private volatile boolean running=true;
+  private volatile boolean running = true;
   private MediaSessionManager manager;
   private ComponentName self;
+  private String lyricKey = "";
+  private final List<long[]> times = new ArrayList<>();
+  private final List<String> texts = new ArrayList<>();
+
   public void onListenerConnected() { startServer(); }
-  public void onDestroy() { running=false; super.onDestroy(); }
+  public void onDestroy() { running = false; super.onDestroy(); }
+
   private void startServer() {
-    if (manager!=null) return;
-    manager=(MediaSessionManager)getSystemService(MEDIA_SESSION_SERVICE); self=new ComponentName(this,KugouListener.class);
-    Thread t=new Thread(() -> { try { ServerSocket ss=new ServerSocket(); ss.setReuseAddress(true); ss.bind(new InetSocketAddress("0.0.0.0",17860)); while(running){ Socket s=ss.accept(); s.setSoTimeout(1500); try { BufferedReader r=new BufferedReader(new InputStreamReader(s.getInputStream(),StandardCharsets.UTF_8)); String line; while((line=r.readLine())!=null && !line.isEmpty()){} byte[] body=readState().getBytes(StandardCharsets.UTF_8); String h="HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: "+body.length+"\r\n\r\n"; s.getOutputStream().write(h.getBytes(StandardCharsets.UTF_8)); s.getOutputStream().write(body); s.getOutputStream().flush(); } catch(Exception e){} finally { try{s.close();}catch(Exception e){} } } } catch(Exception e){ log("server "+e); } }, "orbit-http"); t.start();
+    if (manager != null) return;
+    manager = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+    self = new ComponentName(this, KugouListener.class);
+    Thread t = new Thread(() -> {
+      try {
+        ServerSocket ss = new ServerSocket();
+        ss.setReuseAddress(true);
+        ss.bind(new InetSocketAddress("0.0.0.0", 17860));
+        while (running) {
+          Socket s = ss.accept();
+          s.setSoTimeout(1800);
+          try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+            String line;
+            while ((line = r.readLine()) != null && !line.isEmpty()) {}
+            byte[] body = readState().getBytes(StandardCharsets.UTF_8);
+            String h = "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: " + body.length + "\r\n\r\n";
+            s.getOutputStream().write(h.getBytes(StandardCharsets.UTF_8));
+            s.getOutputStream().write(body);
+            s.getOutputStream().flush();
+          } catch (Exception e) {
+          } finally {
+            try { s.close(); } catch (Exception e) {}
+          }
+        }
+      } catch (Exception e) { android.util.Log.i("OrbitLyrics", "server " + e); }
+    }, "orbit-http");
+    t.start();
   }
-  private void log(String s){ android.util.Log.i("OrbitLyrics",s); }
+
+  private String httpGet(String address) throws Exception {
+    HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+    c.setConnectTimeout(3500); c.setReadTimeout(4500);
+    c.setRequestProperty("User-Agent", "Mozilla/5.0");
+    c.setRequestProperty("Referer", "https://music.163.com/");
+    try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+      byte[] b = new byte[8192]; int n;
+      while ((n = in.read(b)) > 0) out.write(b, 0, n);
+      return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    } finally { c.disconnect(); }
+  }
+
+  /** Fetch line-timed LRC from a public catalogue. No account/cookie is used. */
+  private synchronized void ensureLyrics(String title, String artist) {
+    String key = title + "|" + artist;
+    if (key.equals(lyricKey)) return;
+    lyricKey = key; times.clear(); texts.clear();
+    if (title.isEmpty()) return;
+    try {
+      String q = URLEncoder.encode((title + " " + artist).trim(), "UTF-8").replace("+", "%20");
+      JSONObject search = new JSONObject(httpGet("https://music.163.com/api/search/get?s=" + q + "&type=1&limit=10"));
+      JSONArray songs = search.getJSONObject("result").optJSONArray("songs");
+      if (songs == null || songs.length() == 0) return;
+      long id = 0; String lrc = "";
+      // Covers sometimes have only unsynced plain lyrics. Try the next catalogue match.
+      for (int i = 0; i < songs.length(); i++) {
+        long candidate = songs.getJSONObject(i).getLong("id");
+        JSONObject res = new JSONObject(httpGet("https://music.163.com/api/song/lyric?id=" + candidate + "&lv=-1&kv=-1&tv=-1"));
+        String text = res.getJSONObject("lrc").optString("lyric", "");
+        android.util.Log.i("OrbitLyrics", "lyric candidate id=" + candidate + " timed=" + text.contains("[00:") + " chars=" + text.length());
+        if (text.contains("[00:") || text.contains("[01:")) { id = candidate; lrc = text; break; }
+      }
+      if (lrc.isEmpty()) return;
+      Pattern tag = Pattern.compile("\\[(\\d{2}):(\\d{2})(?:[.:](\\d{2,3}))?\\](.*)");
+      for (String raw : lrc.split("\\r?\\n")) {
+        Matcher m = tag.matcher(raw.trim());
+        if (!m.matches()) continue;
+        long ms = Long.parseLong(m.group(1)) * 60000L + Long.parseLong(m.group(2)) * 1000L;
+        String frac = m.group(3);
+        if (frac != null) ms += frac.length() == 3 ? Long.parseLong(frac) : Long.parseLong(frac) * 10L;
+        String text = m.group(4).trim();
+        // Discard production credits that NetEase places at 0-2 seconds.
+        if (text.isEmpty() || (ms < 5000 && (text.contains("作词") || text.contains("作曲") || text.contains("编曲") || text.contains("制作") || text.contains("演唱")))) continue;
+        times.add(new long[]{ms}); texts.add(text);
+      }
+      android.util.Log.i("OrbitLyrics", "lyrics " + title + " lines=" + texts.size());
+    } catch (Exception e) { android.util.Log.i("OrbitLyrics", "lyrics fetch failed " + e); }
+  }
+
+  private synchronized String currentLyric(long pos) {
+    if (times.isEmpty()) return "";
+    int lo = 0, hi = times.size() - 1, found = -1;
+    while (lo <= hi) {
+      int mid = (lo + hi) >>> 1;
+      if (times.get(mid)[0] <= pos + 150) { found = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if (found < 0) return "♪ 前奏 ♪";
+    long end = found + 1 < times.size() ? times.get(found + 1)[0] : times.get(found)[0] + 8000;
+    if (pos > end + 1200) return "♪ 间奏 ♪";
+    return texts.get(found);
+  }
+
   private String readState() {
-    JSONObject o=new JSONObject(); try { o.put("ok",true); o.put("available",false); o.put("playing",false); o.put("position",0); o.put("title",""); o.put("artist",""); o.put("lyric","等待手机酷狗播放"); o.put("source","android-media-session"); List<MediaController> list=manager.getActiveSessions(self); for(MediaController c:list){ if(!"com.kugou.android".equals(c.getPackageName())) continue; MediaMetadata m=c.getMetadata(); PlaybackState p=c.getPlaybackState(); if(m==null||p==null) continue; String title=m.getString(MediaMetadata.METADATA_KEY_TITLE); if(title==null) title=""; String artist=m.getString(MediaMetadata.METADATA_KEY_ARTIST); if(artist==null) artist=""; boolean playing=p.getState()==PlaybackState.STATE_PLAYING; long pos=p.getPosition(); float speed=p.getPlaybackSpeed(); if(playing&&speed>0&&p.getLastPositionUpdateTime()>0){ pos+=Math.round((SystemClock.elapsedRealtime()-p.getLastPositionUpdateTime())*speed); } o.put("available",true); o.put("playing",playing); o.put("position",Math.max(0,pos)); o.put("duration",Math.max(0,m.getLong(MediaMetadata.METADATA_KEY_DURATION))); o.put("title",title); o.put("artist",artist); o.put("lyric","♪ "+title+(artist.isEmpty()?"":" — "+artist)+" ♪"); o.put("updated",System.currentTimeMillis()); break; } } catch(Exception e){ try{o.put("error",e.toString());}catch(Exception x){} } return o.toString();
+    JSONObject o = new JSONObject();
+    try {
+      o.put("ok", true); o.put("available", false); o.put("playing", false); o.put("position", 0);
+      o.put("title", ""); o.put("artist", ""); o.put("lyric", "等待手机酷狗播放"); o.put("source", "android-media-session");
+      List<MediaController> list = manager.getActiveSessions(self);
+      for (MediaController c : list) {
+        if (!"com.kugou.android".equals(c.getPackageName())) continue;
+        MediaMetadata m = c.getMetadata(); PlaybackState p = c.getPlaybackState();
+        if (m == null || p == null) continue;
+        String title = m.getString(MediaMetadata.METADATA_KEY_TITLE); if (title == null) title = "";
+        String artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST); if (artist == null) artist = "";
+        boolean playing = p.getState() == PlaybackState.STATE_PLAYING;
+        long pos = p.getPosition(); float speed = p.getPlaybackSpeed();
+        if (playing && speed > 0 && p.getLastPositionUpdateTime() > 0) pos += Math.round((SystemClock.elapsedRealtime() - p.getLastPositionUpdateTime()) * speed);
+        if (pos < 0) pos = 0;
+        ensureLyrics(title, artist);
+        String lyric = currentLyric(pos);
+        if (lyric.isEmpty()) lyric = "♪ " + title + (artist.isEmpty() ? "" : " — " + artist) + " ♪";
+        o.put("available", true); o.put("playing", playing); o.put("position", pos);
+        o.put("duration", Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION)));
+        o.put("title", title); o.put("artist", artist); o.put("lyric", lyric); o.put("updated", System.currentTimeMillis());
+        break;
+      }
+    } catch (Exception e) { try { o.put("error", e.toString()); } catch (Exception x) {} }
+    return o.toString();
   }
 }
