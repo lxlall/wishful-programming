@@ -17,6 +17,7 @@ import java.util.regex.*;
 
 /** No-root companion: reads Kugou's public Android media session and provides a LAN JSON endpoint. */
 public class KugouListener extends NotificationListenerService {
+  static volatile KugouListener instance;
   private volatile boolean running = true;
   private MediaSessionManager manager;
   private ComponentName self;
@@ -24,8 +25,15 @@ public class KugouListener extends NotificationListenerService {
   private final List<long[]> times = new ArrayList<>();
   private final List<String> texts = new ArrayList<>();
 
-  public void onListenerConnected() { startServer(); }
-  public void onDestroy() { running = false; super.onDestroy(); }
+  public void onListenerConnected() {
+    instance = this;
+    manager = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+    self = new ComponentName(this, KugouListener.class);
+    startForegroundService(new android.content.Intent(this, SyncService.class));
+  }
+  public void onListenerDisconnected() { super.onListenerDisconnected(); try { requestRebind(new ComponentName(this, KugouListener.class)); } catch (Exception e) {} }
+  public void onDestroy() { if (instance == this) instance = null; super.onDestroy(); }
+  public String readStateForService() { return readState(); }
 
   private void startServer() {
     if (manager != null) return;
@@ -118,7 +126,9 @@ public class KugouListener extends NotificationListenerService {
         if (frac != null) ms += frac.length() == 3 ? Long.parseLong(frac) : Long.parseLong(frac) * 10L;
         String text = m.group(4).trim();
         // Discard production credits that NetEase places at 0-2 seconds.
-        if (text.isEmpty() || (ms < 5000 && (text.contains("作词") || text.contains("作曲") || text.contains("编曲") || text.contains("制作") || text.contains("演唱")))) continue;
+        String credit = text.toUpperCase();
+        if (text.isEmpty() || credit.contains("SP/OP") || credit.contains("OP/SP") || credit.contains("未经许可") || credit.contains("翻录")
+          || (ms < 8000 && (text.contains("作词") || text.contains("作曲") || text.contains("编曲") || text.contains("制作") || text.contains("演唱") || text.contains("混音") || text.contains("母带") || text.contains("监制") || text.contains("出品") || text.contains("发行")))) continue;
         times.add(new long[]{ms}); texts.add(text);
       }
       android.util.Log.i("OrbitLyrics", "lyrics " + title + " lines=" + texts.size());

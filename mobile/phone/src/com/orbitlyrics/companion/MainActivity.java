@@ -11,6 +11,10 @@ import android.widget.*;
 public class MainActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    try {
+      if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1786);
+      startForegroundService(new Intent(this, SyncService.class));
+    } catch (Exception e) {}
     LinearLayout box = new LinearLayout(this);
     box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER);
     box.setPadding(48,48,48,48); box.setBackgroundColor(Color.rgb(6,15,28));
