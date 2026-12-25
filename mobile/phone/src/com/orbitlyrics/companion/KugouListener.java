@@ -22,6 +22,8 @@ public class KugouListener extends NotificationListenerService {
   private MediaSessionManager manager;
   private ComponentName self;
   private String lyricKey = "";
+  private long stableDuration = -1;
+  private String stableTitle = "", stableArtist = "";
   private final List<long[]> times = new ArrayList<>();
   private final List<String> texts = new ArrayList<>();
 
@@ -160,6 +162,12 @@ public class KugouListener extends NotificationListenerService {
         if (m == null || p == null) continue;
         String title = m.getString(MediaMetadata.METADATA_KEY_TITLE); if (title == null) title = "";
         String artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST); if (artist == null) artist = "";
+        long songDuration = Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION));
+        // Kugou may rewrite METADATA_KEY_TITLE with the current lyric line. Lock the
+        // display title for the lifetime of one track (identified by its duration).
+        if (stableDuration <= 0 || Math.abs(songDuration - stableDuration) > 1500) {
+          stableDuration = songDuration; stableTitle = title; stableArtist = artist;
+        } else { title = stableTitle; artist = stableArtist; }
         boolean playing = p.getState() == PlaybackState.STATE_PLAYING;
         long pos = p.getPosition(); float speed = p.getPlaybackSpeed();
         if (playing && speed > 0 && p.getLastPositionUpdateTime() > 0) pos += Math.round((SystemClock.elapsedRealtime() - p.getLastPositionUpdateTime()) * speed);
@@ -168,7 +176,7 @@ public class KugouListener extends NotificationListenerService {
         String lyric = currentLyric(pos);
         if (lyric.isEmpty()) lyric = "♪ " + title + (artist.isEmpty() ? "" : " — " + artist) + " ♪";
         o.put("available", true); o.put("playing", playing); o.put("position", pos);
-        o.put("duration", Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION)));
+        o.put("duration", songDuration);
         o.put("title", title); o.put("artist", artist); o.put("lyric", lyric); o.put("updated", System.currentTimeMillis());
         break;
       }
