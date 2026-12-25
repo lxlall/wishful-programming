@@ -41,7 +41,7 @@ const BASE = [38, 52, 28, 66, 46, 82, 106, 112, 68, 54, 94, 78, 60, 44, 30]
 export default {
   private: {
     title: '晚风告白', artist: '亚明', lyric: '街灯璀璨照亮了谁的无奈',
-    mode: 'v1.6.2 · DEMO', demo: 0, connected: false, playing: true, basePos: 0, baseAt: 0, timeText: '00:00',
+    mode: 'v1.6.3 · DEMO', demo: 0, connected: false, playing: true, basePos: 0, baseAt: 0, timeText: '00:00',
     h1:20,h2:28,h3:34,h4:44,h5:56,h6:72,h7:92,h8:108,h9:84,h10:66,h11:50,h12:40,h13:32,h14:24,h15:18
   },
   onInit() {
@@ -54,7 +54,7 @@ export default {
   onShow() { this.keepAwake() },
   keepAwake() { try { brightness.setKeepScreenOn({ keepScreenOn: true, success: () => console.log('[OrbitLyrics Wear] keepScreenOn=true'), fail: (d, code) => console.log('[OrbitLyrics Wear] keepScreenOn fail ' + code) }) } catch (e) { console.log('[OrbitLyrics Wear] brightness unavailable ' + e) } },
   nextDemo() {
-    this.connected = false; this.playing = true; this.mode = 'v1.6.2 · DEMO'
+    this.connected = false; this.playing = true; this.mode = 'v1.6.3 · DEMO'
     this.demo = (this.demo + 1) % DEMO.length
     const d = DEMO[this.demo]
     this.title = d[0]; this.artist = d[1]; this.lyric = d[2]
@@ -76,11 +76,11 @@ export default {
     // FetchBridge-for-Vela: real @system.interconnect handshake + framed fetch (v4 protocol).
     // The phone FetchBridge executes the actual HTTP request; no Wi-Fi is needed on the watch.
     try {
-      const res = await fetch('https://7a9442c2c2e482.app.lhr.life/state', { timeout: 30000 })
-      if (!res.ok) { this.connected = false; this.mode = 'v1.6.2 · HTTP ' + res.status }
+      const res = await fetch('http://192.168.1.78:17860/state', { timeout: 12000 })
+      if (!res.ok) { this.connected = false; this.mode = 'v1.6.3 · HTTP ' + res.status }
       else {
         const s = await res.json()
-        if (!s.ok || !s.available) { this.connected = false; this.playing = true; this.mode = 'v1.6.2 · 等待酷狗' }
+        if (!s.ok || !s.available) { this.connected = false; this.playing = true; this.mode = 'v1.6.3 · 等待酷狗' }
         else {
           this.connected = true; this.playing = !!s.playing; this.basePos = s.position || 0; this.baseAt = Date.now()
           this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric
@@ -90,7 +90,7 @@ export default {
     } catch (e) {
       this.connected = false; this.playing = true
       const msg = String((e && e.message) || e || 'timeout')
-      this.mode = 'v1.6.2 · ' + msg.substring(0, 22)
+      this.mode = 'v1.6.3 · ' + msg.substring(0, 22)
       console.log('[OrbitLyrics Wear] bridge error: ' + msg)
     }
     this.again()
