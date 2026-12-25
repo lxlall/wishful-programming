@@ -160,8 +160,16 @@ public class KugouListener extends NotificationListenerService {
         if (!"com.kugou.android".equals(c.getPackageName())) continue;
         MediaMetadata m = c.getMetadata(); PlaybackState p = c.getPlaybackState();
         if (m == null || p == null) continue;
-        String title = m.getString(MediaMetadata.METADATA_KEY_TITLE); if (title == null) title = "";
-        String artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST); if (artist == null) artist = "";
+        CharSequence displayTitle = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
+        String title = displayTitle != null ? displayTitle.toString() : "";
+        if (title.isEmpty()) title = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_DESCRIPTION);
+        if (title == null) title = "";
+        if (title.isEmpty()) title = m.getString(MediaMetadata.METADATA_KEY_TITLE);
+        if (title == null) title = "";
+        CharSequence displaySub = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+        String artist = displaySub != null ? displaySub.toString() : "";
+        if (artist.isEmpty()) artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST);
+        if (artist == null) artist = "";
         long songDuration = Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION));
         // Kugou may rewrite METADATA_KEY_TITLE with the current lyric line. Lock the
         // display title for the lifetime of one track (identified by its duration).
