@@ -12,9 +12,18 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     try {
-      if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1786);
+      if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS,android.Manifest.permission.BLUETOOTH_SCAN,android.Manifest.permission.BLUETOOTH_CONNECT}, 1786);
+      else if (android.os.Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_SCAN,android.Manifest.permission.BLUETOOTH_CONNECT}, 1786);
       startForegroundService(new Intent(this, SyncService.class));
     } catch (Exception e) {}
+    // Diagnostic entry for owned BLE stack; pairing material is supplied locally, never compiled in.
+    try {
+      String addr=getIntent().getStringExtra("orbit_addr"), key=getIntent().getStringExtra("orbit_authkey");
+      if(addr!=null&&key!=null){
+        getSharedPreferences("orbit_ble",0).edit().putString("addr",addr).putString("authkey",key).apply();
+        com.orbitlyrics.companion.ble.VelaSppRunner.start(getApplicationContext(),addr,key);
+      }
+    } catch (Throwable t) { android.util.Log.e("OrbitBle","start entry failed",t); }
     LinearLayout box = new LinearLayout(this);
     box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER);
     box.setPadding(48,48,48,48); box.setBackgroundColor(Color.rgb(6,15,28));

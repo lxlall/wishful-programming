@@ -1,119 +1,269 @@
 <template>
-  <div class="screen" onclick="nextDemo">
-    <div class="ring">
+  <div class="screen">
+    <div class="stack">
+      <div class="ring r0" if="{{frame == 0}}"></div>
+      <div class="ring r1" if="{{frame == 1}}"></div>
+      <div class="ring r2" if="{{frame == 2}}"></div>
+      <div class="ring r3" if="{{frame == 3}}"></div>
+      <div class="ring r4" if="{{frame == 4}}"></div>
+      <div class="ring r5" if="{{frame == 5}}"></div>
+      <div class="ring r6" if="{{frame == 6}}"></div>
+      <div class="ring r7" if="{{frame == 7}}"></div>
+      <div class="ring r8" if="{{frame == 8}}"></div>
+      <div class="ring r9" if="{{frame == 9}}"></div>
+      <div class="ring r10" if="{{frame == 10}}"></div>
+      <div class="ring r11" if="{{frame == 11}}"></div>
+      <div class="ring r12" if="{{frame == 12}}"></div>
+      <div class="ring r13" if="{{frame == 13}}"></div>
+      <div class="ring r14" if="{{frame == 14}}"></div>
+      <div class="ring r15" if="{{frame == 15}}"></div>
+      <div class="ring r16" if="{{frame == 16}}"></div>
+      <div class="ring r17" if="{{frame == 17}}"></div>
+      <div class="ring r18" if="{{frame == 18}}"></div>
+      <div class="ring r19" if="{{frame == 19}}"></div>
+      <div class="ring r20" if="{{frame == 20}}"></div>
+      <div class="ring r21" if="{{frame == 21}}"></div>
+      <div class="ring r22" if="{{frame == 22}}"></div>
+      <div class="ring r23" if="{{frame == 23}}"></div>
+      <div class="ring r24" if="{{frame == 24}}"></div>
+      <div class="ring r25" if="{{frame == 25}}"></div>
+      <div class="ring r26" if="{{frame == 26}}"></div>
+      <div class="ring r27" if="{{frame == 27}}"></div>
+      <div class="ring r28" if="{{frame == 28}}"></div>
+      <div class="ring r29" if="{{frame == 29}}"></div>
+      <div class="ring r30" if="{{frame == 30}}"></div>
+      <div class="ring r31" if="{{frame == 31}}"></div>
+      <div class="ring r32" if="{{frame == 32}}"></div>
+      <div class="ring r33" if="{{frame == 33}}"></div>
+      <div class="ring r34" if="{{frame == 34}}"></div>
+      <div class="ring r35" if="{{frame == 35}}"></div>
+      <div class="ring r36" if="{{frame == 36}}"></div>
+      <div class="ring r37" if="{{frame == 37}}"></div>
+      <div class="ring r38" if="{{frame == 38}}"></div>
+      <div class="ring r39" if="{{frame == 39}}"></div>
+      <div class="ring r40" if="{{frame == 40}}"></div>
+      <div class="ring r41" if="{{frame == 41}}"></div>
+      <div class="ring r42" if="{{frame == 42}}"></div>
+      <div class="ring r43" if="{{frame == 43}}"></div>
+      <div class="ring r44" if="{{frame == 44}}"></div>
+      <div class="ring r45" if="{{frame == 45}}"></div>
+      <div class="ring r46" if="{{frame == 46}}"></div>
+      <div class="ring r47" if="{{frame == 47}}"></div>
+      <div class="ring r48" if="{{frame == 48}}"></div>
+      <div class="ring r49" if="{{frame == 49}}"></div>
+      <div class="ring r50" if="{{frame == 50}}"></div>
+      <div class="ring r51" if="{{frame == 51}}"></div>
+      <div class="ring r52" if="{{frame == 52}}"></div>
+      <div class="ring r53" if="{{frame == 53}}"></div>
+      <div class="ring r54" if="{{frame == 54}}"></div>
+      <div class="ring r55" if="{{frame == 55}}"></div>
+      <div class="ring r56" if="{{frame == 56}}"></div>
+      <div class="ring r57" if="{{frame == 57}}"></div>
+      <div class="ring r58" if="{{frame == 58}}"></div>
+      <div class="ring r59" if="{{frame == 59}}"></div>
+      <div class="ring r60" if="{{frame == 60}}"></div>
+      <div class="ring r61" if="{{frame == 61}}"></div>
+      <div class="ring r62" if="{{frame == 62}}"></div>
+      <div class="ring r63" if="{{frame == 63}}"></div>
+      <div class="ring r64" if="{{frame == 64}}"></div>
+      <div class="ring r65" if="{{frame == 65}}"></div>
+      <div class="ring r66" if="{{frame == 66}}"></div>
+      <div class="ring r67" if="{{frame == 67}}"></div>
+      <div class="ring r68" if="{{frame == 68}}"></div>
+      <div class="ring r69" if="{{frame == 69}}"></div>
+      <div class="ring r70" if="{{frame == 70}}"></div>
+      <div class="ring r71" if="{{frame == 71}}"></div>
       <div class="glass">
-        <text class="brand">环映歌词</text>
-        <text class="title">{{title}}</text>
+        <text class="title" style="font-size: {{titleSize}}px">{{title}}</text>
         <text class="artist">{{artist}}</text>
-        <div class="bars">
-          <div class="b b1" style="height: {{h1}}px"></div>
-          <div class="b b2" style="height: {{h2}}px"></div>
-          <div class="b b3" style="height: {{h3}}px"></div>
-          <div class="b b4" style="height: {{h4}}px"></div>
-          <div class="b b5" style="height: {{h5}}px"></div>
-          <div class="b b6" style="height: {{h6}}px"></div>
-          <div class="b b7" style="height: {{h7}}px"></div>
-          <div class="b b8" style="height: {{h8}}px"></div>
-          <div class="b b9" style="height: {{h9}}px"></div>
-          <div class="b b10" style="height: {{h10}}px"></div>
-          <div class="b b11" style="height: {{h11}}px"></div>
-          <div class="b b12" style="height: {{h12}}px"></div>
-          <div class="b b13" style="height: {{h13}}px"></div>
-          <div class="b b14" style="height: {{h14}}px"></div>
-          <div class="b b15" style="height: {{h15}}px"></div>
-        </div>
       </div>
     </div>
     <text class="lyric">{{lyric}}</text>
-    <text class="hint">{{mode}} · {{timeText}}</text>
+    <div class="track"><div class="trackFill" style="width: {{progress}}px"></div></div>
+    <div class="controls">
+      <div class="ctl btnPrev" onclick="tapPrev"></div>
+      <div class="ctl btnPlay" onclick="tapPlay">
+        <div class="icoPause" if="{{playing}}"></div>
+        <div class="icoPlay" if="{{!playing}}"></div>
+      </div>
+      <div class="ctl btnNext" onclick="tapNext"></div>
+    </div>
   </div>
 </template>
 
 <script>
 import fetch from '../../Common/fetchBridge.js'
 import brightness from '@system.brightness'
-const DEMO = [
-  ['晚风告白', '亚明', '街灯璀璨照亮了谁的无奈'],
-  ['如约而至', '许嵩', '等到烟火清凉 我们如约而至'],
-  ['环映歌词', '许愿式编程', '许个愿 让音乐绕着表盘发光']
-]
-const BASE = [38, 52, 28, 66, 46, 82, 106, 112, 68, 54, 94, 78, 60, 44, 30]
+const TRACK_WIDTH = 216
 export default {
   private: {
-    title: '晚风告白', artist: '亚明', lyric: '街灯璀璨照亮了谁的无奈',
-    mode: 'v1.6.8 · DEMO', demo: 0, connected: false, playing: true, basePos: 0, baseAt: 0, timeText: '00:00',
-    h1:20,h2:28,h3:34,h4:44,h5:56,h6:72,h7:92,h8:108,h9:84,h10:66,h11:50,h12:40,h13:32,h14:24,h15:18
+    title: '环映歌词', artist: '等待手机同步', lyric: '在手机酷狗播放歌曲',
+    titleSize: 32, mode: '正在连接手机', connected: false, playing: false, frame: 0,
+    basePos: 0, baseAt: 0, duration: 0, progress: 0, timeText: '00:00'
   },
   onInit() {
     this.keepAwake()
     this.tick = setInterval(() => this.animate(), 220)
-    this.poll = setTimeout(() => this.sync(), 400)
+    this.spin = setInterval(() => {
+      if (this.playing && this.connected) this.frame = (this.frame + 1) % 72
+    }, 500)
+    this.poll = setTimeout(() => this.sync(), 350)
   },
-  onDestroy() { clearInterval(this.tick); clearTimeout(this.poll) },
+  onDestroy() { clearInterval(this.tick); clearInterval(this.spin); clearTimeout(this.poll) },
   onHide() { try { brightness.setKeepScreenOn({ keepScreenOn: false }) } catch (e) {} },
   onShow() { this.keepAwake() },
   keepAwake() { try { brightness.setKeepScreenOn({ keepScreenOn: true, success: () => console.log('[OrbitLyrics Wear] keepScreenOn=true'), fail: (d, code) => console.log('[OrbitLyrics Wear] keepScreenOn fail ' + code) }) } catch (e) { console.log('[OrbitLyrics Wear] brightness unavailable ' + e) } },
-  nextDemo() {
-    this.connected = false; this.playing = true; this.mode = 'v1.6.8 · DEMO'
-    this.demo = (this.demo + 1) % DEMO.length
-    const d = DEMO[this.demo]
-    this.title = d[0]; this.artist = d[1]; this.lyric = d[2]
+  fitTitle(value) {
+    const n = String(value || '').length
+    if (n > 15) return 22
+    if (n > 11) return 24
+    if (n > 8) return 28
+    return 32
   },
   animate() {
-    if (this.connected && !this.playing) return
-    if (this.connected && this.playing) {
-      const t = Math.max(0, this.basePos + Date.now() - this.baseAt)
-      const sec = Math.floor(t / 1000)
-      this.timeText = (sec < 600 ? '0' : '') + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)
-    }
-    for (let i = 1; i <= 15; i++) {
-      const base = BASE[i - 1]
-      const h = Math.max(10, Math.min(112, Math.round(base * (0.55 + Math.random() * 0.65))))
-      this['h' + i] = h
-    }
+    if (!(this.playing && this.connected)) return
+    const now = Date.now(), t = Math.max(0, this.basePos + now - this.baseAt)
+    const sec = Math.floor(t / 1000)
+    this.timeText = (sec < 600 ? '0' : '') + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)
+    this.progress = this.duration > 0 ? Math.round(TRACK_WIDTH * Math.min(1, t / this.duration)) : 0
   },
   async sync() {
-    // FetchBridge-for-Vela: real @system.interconnect handshake + framed fetch (v4 protocol).
-    // The phone FetchBridge executes the actual HTTP request; no Wi-Fi is needed on the watch.
     try {
       const res = await fetch('http://192.168.1.78:17860/state', { timeout: 12000 })
-      if (!res.ok) { this.connected = false; this.mode = 'v1.6.8 · HTTP ' + res.status }
+      if (!res.ok) { this.connected = false; this.playing = false; this.mode = '连接中断 · 自动重试' }
       else {
         const s = await res.json()
-        if (!s.ok || !s.available) { this.connected = false; this.playing = true; this.mode = 'v1.6.8 · 等待酷狗' }
-        else {
-          this.connected = true; this.playing = !!s.playing; this.basePos = s.position || 0; this.baseAt = Date.now()
-          this.title = s.title || this.title; this.artist = s.artist || this.artist; this.lyric = s.lyric || this.lyric
+        if (!s.ok || !s.available) {
+          this.connected = false; this.playing = false; this.mode = '等待酷狗播放'
+          this.title = '环映歌词'; this.artist = '等待手机同步'; this.titleSize = 32; this.lyric = '在手机酷狗播放歌曲'
+        } else {
+          const now = Date.now()
+          this.connected = true; this.playing = !!s.playing
+          this.basePos = s.position || 0; this.baseAt = now; this.duration = s.duration || 0
+          const nt = s.title || this.title
+          if (nt !== this.title) { this.title = nt; this.titleSize = this.fitTitle(nt) }
+          this.artist = s.artist || this.artist
+          const cleanLyric = String(s.lyric || '').split('♪').join('').split('♫').join('').trim()
+          if (cleanLyric) this.lyric = cleanLyric
           this.mode = s.playing ? '手机酷狗同步中' : '手机已暂停'
+          this.animate()
         }
       }
     } catch (e) {
-      this.connected = false; this.playing = true
-      const msg = String((e && e.message) || e || 'timeout')
-      this.mode = 'v1.6.8 · ' + msg.substring(0, 22)
-      console.log('[OrbitLyrics Wear] bridge error: ' + msg)
+      this.connected = false; this.playing = false; this.mode = '连接中断 · 自动重试'
+      console.log('[OrbitLyrics Wear] bridge error: ' + String((e && e.message) || e || 'timeout'))
     }
     this.again()
   },
+  async sendControl(action) {
+    try {
+      const res = await fetch('http://192.168.1.78:17860/control?action=' + action + '&_=' + Date.now(), { timeout: 5000 })
+      if (res.ok) {
+        const now = Date.now()
+        if (action === 'pause') { this.basePos = Math.max(0, this.basePos + now - this.baseAt); this.baseAt = now; this.playing = false; this.mode = '已暂停' }
+        else if (action === 'play') { this.baseAt = now; this.playing = true; this.mode = '手机酷狗同步中' }
+        else this.mode = '已切换 · 正在同步'
+      } else this.mode = '控制失败 · 请重试'
+    } catch (e) { this.mode = '控制失败 · 请重试' }
+    this.again()
+  },
+  tapPrev() { this.sendControl('previous') },
+  tapPlay() { this.sendControl(this.playing ? 'pause' : 'play') },
+  tapNext() { this.sendControl('next') },
   again() {
     clearTimeout(this.poll)
-    this.poll = setTimeout(() => this.sync(), 1200)
+    this.poll = setTimeout(() => this.sync(), 800)
   }
 }
 </script>
 
 <style>
-.screen { width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; background-color: #03060c; }
-.ring { width: 380px; height: 380px; border-radius: 190px; border-width: 0px; background-color: transparent; background-image: url('/Common/poster.png'); background-size: 100% 100%; align-items: center; justify-content: center; }
-.glass { width: 330px; height: 330px; border-radius: 165px; background-color: transparent; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 32px; }
-.brand { color: #76e3c6; font-size: 13px; font-weight: bold; letter-spacing: 3px; }
-.title { color: #f4fbff; font-size: 31px; font-weight: bold; margin-top: 7px; }
-.artist { color: #a9b8d5; font-size: 18px; margin-top: 4px; }
-.bars { width: 264px; height: 118px; flex-direction: row; align-items: flex-end; justify-content: center; margin-top: 16px; }
-.b { width: 13px; margin-left: 2px; margin-right: 2px; border-radius: 7px; }
-.b1 { background-color: #ffc078; } .b2 { background-color: #ffad80; } .b3 { background-color: #ff9c8c; } .b4 { background-color: #ff8f9d; } .b5 { background-color: #ff82ad; }
-.b6 { background-color: #ff76b8; } .b7 { background-color: #f96ec5; } .b8 { background-color: #e975cf; } .b9 { background-color: #d67dd6; } .b10 { background-color: #bf84de; }
-.b11 { background-color: #aa8ae5; } .b12 { background-color: #9990eb; } .b13 { background-color: #8b98ef; } .b14 { background-color: #80a2f1; } .b15 { background-color: #7bb0ef; }
-.lyric { color: #7de2cf; font-size: 24px; font-weight: bold; margin-top: 11px; }
-.hint { color: #71829d; font-size: 13px; margin-top: 7px; }
+.screen { width: 100%; height: 100%; position: relative; background-color: #070d16; }
+.stack { width: 400px; height: 400px; position: absolute; left: 16px; top: 16px; }
+.ring { width: 400px; height: 400px; position: absolute; left: 0px; top: 0px; background-size: 400px 400px; background-repeat: no-repeat; }
+.glass { width: 344px; height: 344px; position: absolute; left: 28px; top: 28px; border-radius: 172px; background-color: transparent; flex-direction: column; align-items: center; justify-content: center; }
+.title { width: 322px; color: #f3f8fc; font-weight: bold; text-align: center; max-lines: 1; text-overflow: ellipsis; }
+.artist { width: 300px; color: #9fb3c5; font-size: 18px; text-align: center; margin-top: 8px; max-lines: 1; text-overflow: ellipsis; }
+.lyric { width: 422px; height: 30px; line-height: 30px; position: absolute; left: 5px; top: 417px; color: #82ddcc; font-size: 23px; font-weight: bold; text-align: center; max-lines: 1; text-overflow: ellipsis; }
+.track { width: 216px; height: 4px; border-radius: 2px; background-color: #172431; position: absolute; left: 108px; top: 452px; flex-direction: row; align-items: flex-start; }
+.trackFill { height: 4px; border-radius: 2px; background-color: #79d7c7; }
+.controls { width: 192px; height: 44px; position: absolute; left: 120px; top: 458px; flex-direction: row; align-items: center; justify-content: center; }
+.ctl { width: 44px; height: 44px; margin-left: 10px; margin-right: 10px; align-items: center; justify-content: center; }
+.btnPrev { background-image: url('/Common/ic_prev.png'); background-size: 100% 100%; }
+.btnNext { background-image: url('/Common/ic_next.png'); background-size: 100% 100%; }
+.btnPlay { width: 44px; height: 44px; align-items: center; justify-content: center; }
+.icoPlay { width: 44px; height: 44px; background-image: url('/Common/ic_play.png'); background-size: 100% 100%; }
+.icoPause { width: 44px; height: 44px; background-image: url('/Common/ic_pause.png'); background-size: 100% 100%; }
+.r0 { background-image: url('/Common/spin00.png'); }
+.r1 { background-image: url('/Common/spin01.png'); }
+.r2 { background-image: url('/Common/spin02.png'); }
+.r3 { background-image: url('/Common/spin03.png'); }
+.r4 { background-image: url('/Common/spin04.png'); }
+.r5 { background-image: url('/Common/spin05.png'); }
+.r6 { background-image: url('/Common/spin06.png'); }
+.r7 { background-image: url('/Common/spin07.png'); }
+.r8 { background-image: url('/Common/spin08.png'); }
+.r9 { background-image: url('/Common/spin09.png'); }
+.r10 { background-image: url('/Common/spin10.png'); }
+.r11 { background-image: url('/Common/spin11.png'); }
+.r12 { background-image: url('/Common/spin12.png'); }
+.r13 { background-image: url('/Common/spin13.png'); }
+.r14 { background-image: url('/Common/spin14.png'); }
+.r15 { background-image: url('/Common/spin15.png'); }
+.r16 { background-image: url('/Common/spin16.png'); }
+.r17 { background-image: url('/Common/spin17.png'); }
+.r18 { background-image: url('/Common/spin18.png'); }
+.r19 { background-image: url('/Common/spin19.png'); }
+.r20 { background-image: url('/Common/spin20.png'); }
+.r21 { background-image: url('/Common/spin21.png'); }
+.r22 { background-image: url('/Common/spin22.png'); }
+.r23 { background-image: url('/Common/spin23.png'); }
+.r24 { background-image: url('/Common/spin24.png'); }
+.r25 { background-image: url('/Common/spin25.png'); }
+.r26 { background-image: url('/Common/spin26.png'); }
+.r27 { background-image: url('/Common/spin27.png'); }
+.r28 { background-image: url('/Common/spin28.png'); }
+.r29 { background-image: url('/Common/spin29.png'); }
+.r30 { background-image: url('/Common/spin30.png'); }
+.r31 { background-image: url('/Common/spin31.png'); }
+.r32 { background-image: url('/Common/spin32.png'); }
+.r33 { background-image: url('/Common/spin33.png'); }
+.r34 { background-image: url('/Common/spin34.png'); }
+.r35 { background-image: url('/Common/spin35.png'); }
+.r36 { background-image: url('/Common/spin36.png'); }
+.r37 { background-image: url('/Common/spin37.png'); }
+.r38 { background-image: url('/Common/spin38.png'); }
+.r39 { background-image: url('/Common/spin39.png'); }
+.r40 { background-image: url('/Common/spin40.png'); }
+.r41 { background-image: url('/Common/spin41.png'); }
+.r42 { background-image: url('/Common/spin42.png'); }
+.r43 { background-image: url('/Common/spin43.png'); }
+.r44 { background-image: url('/Common/spin44.png'); }
+.r45 { background-image: url('/Common/spin45.png'); }
+.r46 { background-image: url('/Common/spin46.png'); }
+.r47 { background-image: url('/Common/spin47.png'); }
+.r48 { background-image: url('/Common/spin48.png'); }
+.r49 { background-image: url('/Common/spin49.png'); }
+.r50 { background-image: url('/Common/spin50.png'); }
+.r51 { background-image: url('/Common/spin51.png'); }
+.r52 { background-image: url('/Common/spin52.png'); }
+.r53 { background-image: url('/Common/spin53.png'); }
+.r54 { background-image: url('/Common/spin54.png'); }
+.r55 { background-image: url('/Common/spin55.png'); }
+.r56 { background-image: url('/Common/spin56.png'); }
+.r57 { background-image: url('/Common/spin57.png'); }
+.r58 { background-image: url('/Common/spin58.png'); }
+.r59 { background-image: url('/Common/spin59.png'); }
+.r60 { background-image: url('/Common/spin60.png'); }
+.r61 { background-image: url('/Common/spin61.png'); }
+.r62 { background-image: url('/Common/spin62.png'); }
+.r63 { background-image: url('/Common/spin63.png'); }
+.r64 { background-image: url('/Common/spin64.png'); }
+.r65 { background-image: url('/Common/spin65.png'); }
+.r66 { background-image: url('/Common/spin66.png'); }
+.r67 { background-image: url('/Common/spin67.png'); }
+.r68 { background-image: url('/Common/spin68.png'); }
+.r69 { background-image: url('/Common/spin69.png'); }
+.r70 { background-image: url('/Common/spin70.png'); }
+.r71 { background-image: url('/Common/spin71.png'); }
 </style>

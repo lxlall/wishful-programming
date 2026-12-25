@@ -1,0 +1,5 @@
+# private device keys and backups
+private/
+
+# Superseded third-party plugin scaffold; final runtime is the owned Android SPP stack.
+orbitfetch-plugin/
