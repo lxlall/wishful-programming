@@ -27,12 +27,26 @@ public class KugouListener extends NotificationListenerService {
   private String stableTitle = "", stableArtist = "";
   private final List<long[]> times = new ArrayList<>();
   private final List<String> texts = new ArrayList<>();
+  private volatile long lastKugouKick = 0;
 
   public void onListenerConnected() {
     instance = this;
     manager = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
     self = new ComponentName(this, KugouListener.class);
-    startForegroundService(new android.content.Intent(this, SyncService.class));
+    kickSyncService();
+  }
+  /** Any KuGou notification/playback update wakes the persistent bridge; no companion UI launch needed. */
+  private void kickSyncService() {
+    long now = SystemClock.elapsedRealtime();
+    if (now - lastKugouKick < 400) return;
+    lastKugouKick = now;
+    try { startForegroundService(new android.content.Intent(this, SyncService.class)); } catch (Throwable t) {}
+  }
+  @Override public void onNotificationPosted(android.service.notification.StatusBarNotification sbn) {
+    if (sbn != null && "com.kugou.android".equals(sbn.getPackageName())) kickSyncService();
+  }
+  @Override public void onNotificationPosted(android.service.notification.StatusBarNotification sbn, android.service.notification.NotificationListenerService.RankingMap map) {
+    if (sbn != null && "com.kugou.android".equals(sbn.getPackageName())) kickSyncService();
   }
   public void onListenerDisconnected() { super.onListenerDisconnected(); try { requestRebind(new ComponentName(this, KugouListener.class)); } catch (Exception e) {} }
   public void onDestroy() { if (instance == this) instance = null; super.onDestroy(); }

@@ -16,6 +16,7 @@ public class SyncService extends Service {
   private static final int NOTIFY_ID = 1786;
   private static final String CHANNEL = "orbit_sync";
   private android.os.PowerManager.WakeLock bleWakeLock;
+  private long lastListenerRepair = 0;
 
   public void onCreate() {
     super.onCreate();
@@ -46,6 +47,7 @@ public class SyncService extends Service {
     int ticks = 0;
     while (running) {
       if (ticks++ % 40 == 0) ensureHyperOsExemption();
+      if (ticks % 18 == 0) ensureListenerBound();
       try {
         KugouListener listener = KugouListener.instance;
         if (listener != null) latestState = listener.readStateForService();
@@ -54,6 +56,32 @@ public class SyncService extends Service {
       }
       try { Thread.sleep(450); } catch (InterruptedException e) { break; }
     }
+  }
+
+  /** If a crash/low-memory kill left the notification binder detached, re-toggle only our listener component. */
+  private void ensureListenerBound() {
+    if (KugouListener.instance != null) return;
+    long now = android.os.SystemClock.elapsedRealtime();
+    if (now - lastListenerRepair < 10000) return;
+    lastListenerRepair = now;
+    try {
+      final String key = "enabled_notification_listeners";
+      final String mine = new android.content.ComponentName(this, KugouListener.class).flattenToString();
+      String enabled = android.provider.Settings.Secure.getString(getContentResolver(), key);
+      if (enabled == null) enabled = "";
+      StringBuilder kept = new StringBuilder();
+      for (String part : enabled.split(":")) {
+        if (part.isEmpty() || part.equals(mine)) continue;
+        if (kept.length() > 0) kept.append(':');
+        kept.append(part);
+      }
+      boolean wrote = android.provider.Settings.Secure.putString(getContentResolver(), key, kept.toString());
+      android.util.Log.i("OrbitLyrics", "notification listener self-heal wrote=" + wrote);
+      final String restore = (kept.length() > 0 ? kept.toString() + ":" : "") + mine;
+      new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+        try { android.provider.Settings.Secure.putString(getContentResolver(), key, restore); } catch (Throwable t) { android.util.Log.i("OrbitLyrics", "listener restore failed " + t); }
+      }, 700);
+    } catch (Throwable t) { android.util.Log.i("OrbitLyrics", "notification listener self-heal unavailable: " + t); }
   }
 
   /** HyperOS Greezer ignores ordinary Doze/AppOps exemptions. Keep our package in Xiaomi's real No-restrictions set, preserving other apps. */
