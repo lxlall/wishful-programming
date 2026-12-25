@@ -1,8 +1,8 @@
 # 许愿式编程 · 环映歌词 OrbitLyrics
 
-Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑海报：歌名和作者在上半部，15 根渐变音律柱在下半部，歌词沿圆环逐字点亮，最外圈是带圆头的渐变播放进度条。鼠标移到海报上会出现上一首、播放/暂停、下一首三个透明按钮。
+Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑海报：歌名和作者在上半部，15 根由真实系统播放频谱驱动的渐变音律柱在下半部，歌词沿圆环逐字点亮，最外圈是带圆头的渐变播放进度条。鼠标移到海报上会出现上一首、播放/暂停、下一首三个透明按钮。
 
-完整效果：圆形海报随歌曲切换、歌词逐字跳动、音律柱独立起伏、进度弧平滑前进；暂停时全部冻结在当前进度。
+完整效果：圆形海报随歌曲切换、歌词逐字跳动、音律柱实时跟随电脑默认输出设备的 WASAPI 回环音频频谱、进度弧平滑前进。暂停或静音后真实频谱归零，不会用模拟动画假装还在跳动。
 
 > **第一次使用请看下面的「安装步骤」。** 本程序是绿色便携版，不弹安装向导：把整个文件夹解压到固定位置，再双击里面的 `OrbitLyrics.exe` 就安装完成了。
 
@@ -16,13 +16,13 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 在最新版本的 **Assets** 下点击下载：
 
-**`OrbitLyrics-4.4.0-win32-x64.zip`**（约 164 MB）
+**`OrbitLyrics-4.4.1-win32-x64.zip`**（约 188 MB）
 
 不要点 `Source code (zip)`，那个只有源码，不是可直接运行的程序。
 
 也可以直接访问下载地址：
 
-`https://github.com/lxlall/wishful-programming/releases/download/v4.4.0/OrbitLyrics-4.4.0-win32-x64.zip`
+`https://github.com/lxlall/wishful-programming/releases/download/v4.4.1/OrbitLyrics-4.4.1-win32-x64.zip`
 
 ### 电脑要求
 
@@ -51,7 +51,7 @@ D:\Apps\OrbitLyrics-win32-x64
 
 **Windows 11：**
 
-1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.0-win32-x64.zip`。
+1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.1-win32-x64.zip`。
 2. 鼠标右键点击它，选择 **「全部解压缩…」**。
 3. 点「浏览」选择 `D:\Apps`（Windows 会自动在其中生成 `OrbitLyrics-win32-x64` 文件夹）。
 4. 勾选「完成时显示提取的文件」，点 **「提取」**。
@@ -111,9 +111,9 @@ D:\Apps\OrbitLyrics-win32-x64\
 
 - 酷狗开始播放/切歌后，圆形海报顶部应更新为当前歌名和歌手。
 - 歌词围绕圆环外侧逐字点亮，唱到的字变亮并轻轻上跳。
-- 海报下半部 15 根彩色音律柱随播放起伏，底部贴齐圆弧。
+- 海报下半部 15 根彩色音律柱由电脑正在输出的实际声音驱动：低频鼓点、人声和镲片高频会落在不同柱子上。可以同时播放其他网页声音验证，它们也会被 WASAPI 系统回环采集。
 - 最外圈渐变进度弧顺时针增长；它的两端是圆头。
-- 在酷狗点暂停，歌词、音律柱和进度弧应停住；继续播放后从原位置接着走。
+- 在酷狗点暂停，歌词和进度弧应停住，音律柱随实际输出衰减到零；继续播放后从原位置接着走并恢复实时频谱。
 
 ---
 
@@ -165,7 +165,7 @@ D:\Apps\OrbitLyrics-win32-x64\
 
 ## 四、Windows 弹出安全提示怎么办
 
-当前 4.4.0 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
+当前 4.4.1 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
 
 ### 情况 A：蓝色「Windows 已保护你的电脑」（SmartScreen）
 
@@ -303,9 +303,10 @@ npm run package
 
 | 路径 | 作用 |
 |---|---|
-| `app\main.js` | Electron 主进程、窗口、托盘、IPC、酷狗状态轮询 |
-| `app\preload.js` | 安全桥接渲染页面与主进程 |
-| `app\renderer\main.js` | 歌词布局、逐字动画、音律柱、Canvas 圆头进度弧 |
+| `app\main.js` | Electron 主进程、窗口、托盘、IPC、酷狗状态轮询、频谱子进程 |
+| `app\preload.js` | 安全桥接渲染页面与主进程（含 `spectrum` 实时频带到渲染层） |
+| `bridge\audio_spectrum.py` | Windows WASAPI 默认输出回环采集、Hann 窗、FFT 与 15 段对数频带计算；无音频时输出零 |
+| `app\renderer\main.js` | 歌词布局、逐字动画、用实测频带设置每根音律柱的 clip-path、Canvas 圆头进度弧 |
 | `app\renderer\style.css` / `standalone.css` | 全部视觉样式 |
 | `app\renderer\index.html` | 透明窗口页面结构 |
 | `bridge\krc_sync.py` | 底层命令：`position` / `lyrics` / `state` / `control`，读取内存、解密 KRC、发送媒体键 |

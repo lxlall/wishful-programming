@@ -1,0 +1,4 @@
+# Windows desktop real-time system-output spectrum helper (build/runtime dependencies)
+numpy>=2.0
+pyaudiowpatch==0.2.12.9
+pyinstaller>=6.0

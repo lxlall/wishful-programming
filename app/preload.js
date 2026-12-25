@@ -42,6 +42,10 @@ contextBridge.exposeInMainWorld("widget", {
     previous: () => ipcRenderer.invoke("media:action", "previous"),
     lyrics: async () => ({ title: currentMedia && currentMedia.title || "", artist: currentMedia && currentMedia.artist || "", duration: 0, lyrics: { found: false, lines: [] } })
   },
+  spectrum: {
+    get: () => ipcRenderer.invoke("spectrum:get"),
+    onChange: (listener) => subscribe("spectrum:changed", listener)
+  },
   window: {
     getSize: () => ipcRenderer.invoke("window:getSize"),
     setSize: (width, height) => ipcRenderer.invoke("window:setSize", { width, height }),

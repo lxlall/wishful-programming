@@ -8,6 +8,29 @@ const els = {
   controls: $("posterControls"), ctlPrev: $("ctlPrev"), ctlPlay: $("ctlPlay"), ctlNext: $("ctlNext")
 };
 
+/* Equalizer bars are driven exclusively by measured WASAPI-loopback FFT bands.
+ * No autonomous CSS/JS animation or decorative fallback is used. */
+const liveEqBars = els.eq ? Array.from(els.eq.children) : [];
+function renderMeasuredSpectrum(message) {
+  const available = !!(message && message.available);
+  const bands = message && Array.isArray(message.bands) ? message.bands : [];
+  for (let i = 0; i < liveEqBars.length; i++) {
+    const bar = liveEqBars[i];
+    const value = available ? Math.max(0, Math.min(1, Number(bands[i]) || 0)) : 0;
+    const hiddenTopPercent = (1 - value) * 69.388;
+    bar.style.setProperty("animation", "none", "important");
+    bar.style.setProperty("transform", "none", "important");
+    bar.style.setProperty("clip-path", `inset(${hiddenTopPercent.toFixed(2)}% 0 0 0)`, "important");
+  }
+}
+renderMeasuredSpectrum(null);
+try {
+  if (window.widget.spectrum && typeof window.widget.spectrum.get === "function") {
+    Promise.resolve(window.widget.spectrum.get()).then(renderMeasuredSpectrum).catch(() => renderMeasuredSpectrum(null));
+    window.widget.spectrum.onChange(renderMeasuredSpectrum);
+  }
+} catch (_) { renderMeasuredSpectrum(null); }
+
 const DEFAULTS = {
   size: 300,
   barColorBottom: "#ffb86b",

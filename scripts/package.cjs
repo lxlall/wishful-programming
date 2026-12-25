@@ -7,9 +7,13 @@ async function main() {
   const project = path.resolve(__dirname, "..");
   const out = path.join(project, "dist");
   fs.mkdirSync(out, { recursive: true });
-  const bridge = path.join(project, "build", "bridge", "krc_sync.exe");
+  const bridge = path.join(project, "build", "bridge", "krc_bridge", "krc_bridge.exe");
   if (!fs.existsSync(bridge)) {
-    throw new Error("缺少桥接程序 build/bridge/krc_sync.exe，请先运行 npm run build:bridge");
+    throw new Error("缺少桥接程序 build/bridge/krc_bridge/krc_bridge.exe，请先运行 npm run build:bridge");
+  }
+  const audio = path.join(project, "build", "bridge", "audio_spectrum", "audio_spectrum.exe");
+  if (!fs.existsSync(audio)) {
+    throw new Error("缺少实时频谱程序 build/bridge/audio_spectrum/audio_spectrum.exe，请先运行 npm run build:audio");
   }
   const apps = await packager({
     dir: project,
@@ -18,6 +22,7 @@ async function main() {
     executableName: "OrbitLyrics",
     platform: "win32",
     arch: "x64",
+    ...(process.env.ORBITLYRICS_ELECTRON_ZIP_DIR ? { electronZipDir: process.env.ORBITLYRICS_ELECTRON_ZIP_DIR } : {}),
     overwrite: true,
     asar: true,
     prune: true,
@@ -34,6 +39,11 @@ async function main() {
       /^\/node_modules($|\/)/,
       /^\/package-lock\.json$/,
       /^\/README\.md$/,
+      /^\/mobile($|\/)/,
+      /^\/release($|\/)/,
+      /^\/\.git($|\/)/,
+      /^\/\.vscode($|\/)/,
+      /^\/SHA256SUMS\.txt$/,
       /^\/app\/renderer\/krc_sync\.py$/,
       /^\/app\/renderer\/icon\.svg$/
     ],

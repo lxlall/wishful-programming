@@ -45,6 +45,10 @@ let mediaState = {
 let lastSample = null;
 let optimisticPlay = null;
 let optimisticUntil = 0;
+let spectrumProc = null;
+let spectrumRestartTimer = null;
+const SPECTRUM_BANDS = 15;
+let spectrumState = { available: false, bands: new Array(SPECTRUM_BANDS).fill(0), peak: 0, updated: 0, error: "" };
 
 const SIZES = [200, 240, 280, 300, 340, 380, 420, 480, 540, 620, 680];
 
@@ -85,7 +89,7 @@ function helperInvocation(args) {
   if (IS_DEV || process.env.ORBITLYRICS_USE_PYTHON === "1") {
     return { cmd: python, args: [script, ...args] };
   }
-  const exe = path.join(process.resourcesPath, "bridge", "krc_sync.exe");
+  const exe = path.join(process.resourcesPath, "bridge", "krc_bridge", "krc_bridge.exe");
   return { cmd: exe, args };
 }
 
@@ -112,6 +116,77 @@ function runHelper(args, timeoutMs = 5000) {
     child.on("error", (err) => finish(-1, err));
     child.on("close", (code) => finish(code));
   });
+}
+
+function spectrumInvocation() {
+  const python = process.env.ORBITLYRICS_PYTHON || "python";
+  const env = Object.assign({}, process.env, { PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" });
+  if (IS_DEV || process.env.ORBITLYRICS_USE_PYTHON === "1") {
+    return { cmd: python, args: [path.join(__dirname, "..", "bridge", "audio_spectrum.py")], env };
+  }
+  return { cmd: path.join(process.resourcesPath, "bridge", "audio_spectrum", "audio_spectrum.exe"), args: [], env };
+}
+
+function broadcastSpectrum() {
+  if (win && !win.isDestroyed()) win.webContents.send("spectrum:changed", spectrumState);
+}
+
+/** Persistent WASAPI loopback -> FFT analyser. Never synthesises bar motion. */
+function startSpectrum() {
+  if (quitting || spectrumProc) return;
+  let invocation;
+  try { invocation = spectrumInvocation(); }
+  catch (e) { log("spectrum invocation: " + e.message); return; }
+  let child;
+  try {
+    child = spawn(invocation.cmd, invocation.args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: invocation.env });
+  } catch (e) { log("spectrum spawn: " + e.message); return; }
+  spectrumProc = child;
+  let buffer = "", stderrBuffer = "";
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk.toString("utf8");
+    let nl;
+    while ((nl = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line) continue;
+      try {
+        const msg = JSON.parse(line);
+        const raw = Array.isArray(msg.bands) && msg.bands.length === SPECTRUM_BANDS ? msg.bands : new Array(SPECTRUM_BANDS).fill(0);
+        const bands = raw.map((v) => Math.max(0, Math.min(1, Number(v) || 0)));
+        spectrumState = { available: !!msg.available, bands, peak: Math.max(...bands), updated: Date.now(), error: msg.error || "" };
+        broadcastSpectrum();
+      } catch (e) { log("spectrum parse: " + e.message); }
+    }
+  });
+  child.stderr.on("data", (chunk) => {
+    stderrBuffer += chunk.toString("utf8");
+    let nl;
+    while ((nl = stderrBuffer.indexOf("\n")) >= 0) {
+      const line = stderrBuffer.slice(0, nl).trim();
+      stderrBuffer = stderrBuffer.slice(nl + 1);
+      if (line) log("spectrum: " + line);
+    }
+  });
+  child.on("error", (err) => log("spectrum process: " + err.message));
+  child.on("close", (code) => {
+    if (spectrumProc === child) spectrumProc = null;
+    log("spectrum analyser exited: " + code);
+    spectrumState = { available: false, bands: new Array(SPECTRUM_BANDS).fill(0), peak: 0, updated: Date.now(), error: "analyser exited" };
+    broadcastSpectrum();
+    if (!quitting) {
+      clearTimeout(spectrumRestartTimer);
+      spectrumRestartTimer = setTimeout(startSpectrum, 1200);
+    }
+  });
+}
+
+function stopSpectrum() {
+  clearTimeout(spectrumRestartTimer);
+  spectrumRestartTimer = null;
+  const child = spectrumProc;
+  spectrumProc = null;
+  if (child) { try { child.kill(); } catch (_) {} }
 }
 
 function parseNowPlaying(snap) {
@@ -345,6 +420,7 @@ function setupIpc() {
     return Object.assign({}, mediaState, { updated: mediaState.available && mediaState.playing ? mediaState.updated : Date.now() });
   });
   ipcMain.handle("media:action", async (_event, action) => mediaAction(action));
+  ipcMain.handle("spectrum:get", () => Object.assign({}, spectrumState, { bands: spectrumState.bands.slice() }));
   ipcMain.on("window:drag-start", () => {
     if (!win || win.isDestroyed()) return;
     clearInterval(dragTimer);
@@ -371,6 +447,7 @@ if (!gotLock) {
     loadSettings();
     setupIpc();
     createWindow();
+    startSpectrum();
     const iconPath = path.join(__dirname, "..", "assets", "icon.png");
     tray = new Tray(nativeImage.createFromPath(iconPath));
     tray.on("click", toggleVisible);
@@ -378,7 +455,7 @@ if (!gotLock) {
     rebuildTray();
     log(`${APP_NAME} ${APP_VERSION} started`);
   }).catch((e) => { try { fs.appendFileSync(path.join(app.getPath("userData"), "orbit.log"), "startup: " + e.stack + "\n"); } catch (_) {} });
-  app.on("before-quit", () => { quitting = true; clearInterval(dragTimer); saveSettings(); });
+  app.on("before-quit", () => { quitting = true; clearInterval(dragTimer); stopSpectrum(); saveSettings(); });
   app.on("window-all-closed", () => {});
   app.on("activate", () => { if (win) win.showInactive(); });
 }

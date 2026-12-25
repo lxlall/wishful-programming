@@ -1212,3 +1212,13 @@ body.playing .poster-bars .eq i {
   height: 100%;
   pointer-events: none;
 }
+
+/* The equalizer has no synthetic animation. Renderer main.js sets each bar's
+   clip-path from real WASAPI-loopback FFT bands delivered by the main process. */
+.poster-bars .eq i,
+body.playing .poster-bars .eq i,
+body.paused .poster-bars .eq i,
+body.idle .poster-bars .eq i {
+  animation: none !important;
+  transition: none !important;
+}
