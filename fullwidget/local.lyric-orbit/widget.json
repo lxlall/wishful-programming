@@ -1,0 +1,164 @@
+{
+    "id":  "local.lyric-orbit",
+    "name":  {
+                 "zh-CN":  "环映歌词",
+                 "zh-TW":  "環映歌詞",
+                 "en":  "Orbit Poster Lyrics"
+             },
+    "description":  {
+                        "zh-CN":  "歌词绕圆形海报环绕；歌名歌手叠在海报上，音律柱在海报下方。可自由缩放，整套排版与字号自动适配。",
+                        "en":  "Lyrics orbiting a circular poster with the song title on the artwork and audio bars beneath it. Fully scalable with adaptive typography."
+                    },
+    "version": "4.3.4",
+    "author":  "Local custom",
+    "entry":  "index.html",
+    "icon":  "icon.svg",
+    "category":  "media",
+    "size":  {
+                 "width":  300,
+                 "height":  300,
+                 "minWidth":  200,
+                 "minHeight":  200,
+                 "maxWidth":  680,
+                 "maxHeight":  680,
+                 "resizable":  true,
+                 "grow":  0
+             },
+    "layer":  "desktop",
+    "permissions":  [
+                        "media", "shell.run"
+                    ],
+    "settings":  [
+                     {
+                         "key":  "size",
+                         "type":  "slider",
+                         "label":  "整体直径（像素）",
+                         "description":  "180–680px；也可以直接拖组件右下角缩放。字体、海报和音律柱会一起自适应",
+                         "default":  300,
+                         "min":  180,
+                         "max":  680,
+                         "step":  10
+                     },
+                     {
+                         "key":  "barColorBottom",
+                         "type":  "color",
+                         "label":  "音律柱渐变 · 底部",
+                         "description":  "音律柱从下往上的第一种颜色，默认暖金橙",
+                         "default":  "#ffb86b"
+                     },
+                     {
+                         "key":  "barColorMiddle",
+                         "type":  "color",
+                         "label":  "音律柱渐变 · 中部",
+                         "description":  "音律柱渐变中段颜色，默认玫红",
+                         "default":  "#ff5f9e"
+                     },
+                     {
+                         "key":  "barColorTop",
+                         "type":  "color",
+                         "label":  "音律柱渐变 · 顶部",
+                         "description":  "音律柱渐变顶端颜色，默认紫罗兰",
+                         "default":  "#9d7bff"
+                     },
+                     {
+                         "key":  "accentColor",
+                         "type":  "color",
+                         "label":  "环绕高亮颜色",
+                         "description":  "已唱的词、外圈进度、海报光环和音律柱的颜色",
+                         "default":  "#7de2c4"
+                     },
+                     {
+                         "key":  "textColor",
+                         "type":  "color",
+                         "label":  "歌词文字颜色",
+                         "description":  "未唱的词、歌名和说明文字的基础色",
+                         "default":  "#f2fbff"
+                     },
+                     {
+                         "key":  "backgroundColor",
+                         "type":  "color",
+                         "label":  "圆形玻璃底色",
+                         "description":  "把不透明度调到 0，可变成只保留文字光环的透明版本",
+                         "default":  "#0a1320"
+                     },
+                     {
+                         "key":  "backgroundOpacity",
+                         "type":  "slider",
+                         "label":  "背景不透明度",
+                         "default":  0,
+                         "min":  0,
+                         "max":  100,
+                         "step":  1
+                     },
+                     {
+                         "key":  "fontFamily",
+                         "type":  "font",
+                         "label":  "字体",
+                         "default":  "Noto Sans SC"
+                     },
+                     {
+                         "key":  "fontSize",
+                         "type":  "slider",
+                         "label":  "歌词字号基准",
+                         "description":  "按 420px 直径设计的基准字号，实际显示会随组件大小自动等比缩放",
+                         "default":  26,
+                         "min":  17,
+                         "max":  40,
+                         "step":  1
+                     },
+                     {
+                         "key":  "orbitMode",
+                         "type":  "select",
+                         "label":  "环绕方式",
+                         "default":  "orbit",
+                         "options":  [
+                                         {
+                                             "value":  "orbit",
+                                             "label":  "慢慢绕着圆周转"
+                                         },
+                                         {
+                                             "value":  "fixed",
+                                             "label":  "固定在顶部弧线"
+                                         }
+                                     ]
+                     },
+                     {
+                         "key":  "orbitSpeed",
+                         "type":  "slider",
+                         "label":  "环绕一圈时长（秒）",
+                         "description":  "越小转得越快；仅在“慢慢绕着圆周转”时生效",
+                         "default":  48,
+                         "min":  16,
+                         "max":  120,
+                         "step":  2
+                     },
+                     {
+                         "key":  "showHeader",
+                         "type":  "toggle",
+                         "label":  "显示中心海报与歌曲信息",
+                         "default":  true
+                     },
+                     {
+                         "key":  "showTranslation",
+                         "type":  "toggle",
+                         "label":  "显示翻译歌词",
+                         "default":  true
+                     },
+                     {
+                         "key":  "showProgress",
+                         "type":  "toggle",
+                         "label":  "显示外圈播放进度",
+                         "default":  true
+                     },
+                     {
+                         "key":  "lyricOffset",
+                         "type":  "slider",
+                         "label":  "歌词时间校准（毫秒）",
+                         "description":  "歌词偏早就调小，偏晚就调大",
+                         "default":  0,
+                         "min":  -3000,
+                         "max":  3000,
+                         "step":  100
+                     }
+                 ]
+}

@@ -4,6 +4,8 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 完整效果：圆形海报随歌曲切换、歌词逐字跳动、音律柱实时跟随电脑默认输出设备的 WASAPI 回环音频频谱、进度弧平滑前进。暂停或静音后真实频谱归零，不会用模拟动画假装还在跳动。
 
+> **本机桌面实际运行的是 FullWidget 小组件版。** 右下角 `local.lyric-orbit`（260×260）由 FullWidget 的 WebView2 渲染，不是 Electron 便携版进程。它的完整源码和实测频谱守护进程在 [`fullwidget/local.lyric-orbit`](fullwidget/local.lyric-orbit/)：`spectrum_daemon.py` 通过 WASAPI 默认输出回环采集 PCM、FFT 计算15段频带并原子写入实时帧，`main.js` 读取后逐柱设置 `clip-path`，下半圆使用带圆形裁切的冷调毛玻璃。安装位置为用户包数据目录的 `FullWidget\widgets\local.lyric-orbit`；修改后需重启 FullWidget 才会重新加载页面。
+
 > **第一次使用请看下面的「安装步骤」。** 本程序是绿色便携版，不弹安装向导：把整个文件夹解压到固定位置，再双击里面的 `OrbitLyrics.exe` 就安装完成了。
 
 ---
