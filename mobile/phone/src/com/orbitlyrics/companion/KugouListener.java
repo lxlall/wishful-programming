@@ -132,7 +132,8 @@ public class KugouListener extends NotificationListenerService {
     String id = null, key = null;
     for (int i = 0; i < candidates.length(); i++) {
       JSONObject c = candidates.getJSONObject(i);
-      if (c.optLong("duration", 0) * 1000L == durationMs || Math.abs(c.optLong("duration", 0) * 1000L - durationMs) < 2000) {
+      // KRC candidate duration is already in milliseconds (unlike search/song's seconds).
+      if (Math.abs(c.optLong("duration", 0) - durationMs) < 2000) {
         id = c.optString("id", ""); key = c.optString("accesskey", ""); break;
       }
     }
@@ -143,6 +144,10 @@ public class KugouListener extends NotificationListenerService {
     String lrc = new String(android.util.Base64.decode(encoded, android.util.Base64.DEFAULT), StandardCharsets.UTF_8);
     android.util.Log.i("OrbitLyrics", "kugou lyric hash=" + hash + " chars=" + lrc.length());
     return lrc;
+  }
+
+  private static String normName(String s) {
+    return String.valueOf(s == null ? "" : s).toLowerCase().replaceAll("[\\s\\-_—–－·•.,，。'’\"“”()（）\\[\\]【】、&/／]+", "");
   }
 
   /** Fetch line-timed LRC: exact KuGou match first, NetEase catalogue as fallback. */
@@ -157,9 +162,22 @@ public class KugouListener extends NotificationListenerService {
       if (lrc.isEmpty()) {
         String q = URLEncoder.encode((title + " " + artist).trim(), "UTF-8").replace("+", "%20");
         JSONObject search = new JSONObject(httpGet("https://music.163.com/api/search/get?s=" + q + "&type=1&limit=10"));
-        JSONArray songs = search.getJSONObject("result").optJSONArray("songs");
-        if (songs != null) for (int i = 0; i < Math.min(4, songs.length()); i++) {
-          long candidate = songs.getJSONObject(i).getLong("id");
+        JSONArray songs = search.optJSONObject("result") == null ? null : search.getJSONObject("result").optJSONArray("songs");
+        String base = title.replaceAll("\\s*[\\(（\\[【].*?[\\)）\\]】]\\s*", "").trim();
+        if (base.isEmpty()) base = title.trim();
+        String wantTitle = normName(base), wantArtist = normName(artist);
+        if (songs != null) for (int i = 0; i < songs.length(); i++) {
+          JSONObject song = songs.getJSONObject(i);
+          // Never accept a merely similar search hit: a wrong-version lyric is worse than no lyric.
+          if (!normName(song.optString("name", "")).equals(wantTitle)) continue;
+          JSONArray artists = song.optJSONArray("artists");
+          StringBuilder names = new StringBuilder();
+          if (artists != null) for (int a = 0; a < artists.length(); a++) names.append(artists.optJSONObject(a).optString("name", ""));
+          String candArtist = normName(names.toString());
+          if (!wantArtist.isEmpty() && !candArtist.contains(wantArtist) && !wantArtist.contains(candArtist)) continue;
+          long candDuration = song.optLong("duration", 0);
+          if (durationMs > 0 && candDuration > 0 && Math.abs(candDuration - durationMs) > 10000) continue;
+          long candidate = song.getLong("id");
           JSONObject res = new JSONObject(httpGet("https://music.163.com/api/song/lyric?id=" + candidate + "&lv=-1&kv=-1&tv=-1"));
           String text = res.getJSONObject("lrc").optString("lyric", "");
           android.util.Log.i("OrbitLyrics", "netease lyric candidate id=" + candidate + " timed=" + text.contains("[00:") + " chars=" + text.length());
