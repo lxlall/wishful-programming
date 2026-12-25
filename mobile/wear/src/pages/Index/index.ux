@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import fetch from '../../common/fetchBridge.js'
+import fetch from '../../Common/fetchBridge.js'
 import brightness from '@system.brightness'
 const DEMO = [
   ['晚风告白', '亚明', '街灯璀璨照亮了谁的无奈'],
