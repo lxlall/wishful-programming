@@ -282,59 +282,15 @@ body.idle .core::before { animation: none; opacity: 0.55; }
 .translation[hidden] { display: none !important; }
 body.no-trans .translation { display: none !important; }
 
-/* Seven little equalizer bars, below the poster and inside the lyric orbit. */
-.eq {
-  position: absolute;
-  left: 0;
-  top: var(--bars-top);
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--bar-gap);
-  height: var(--bar-h);
-  transform: translate(-50%, -50%);
-  opacity: 0.38;
-  transition: opacity 0.35s ease;
-}
-.eq i {
-  display: block;
-  width: var(--bar-w);
-  height: var(--bar-h);
-  border-radius: 999px;
-  background: linear-gradient(to top, rgba(var(--accent-rgb), 0.42), var(--accent));
-  box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.34);
-  transform: scaleY(var(--bar, 0.28));
-  transform-origin: 50% 100%;
-}
-.eq i:nth-child(1) { --bar: 0.30; }
-.eq i:nth-child(2) { --bar: 0.55; }
-.eq i:nth-child(3) { --bar: 0.40; }
-.eq i:nth-child(4) { --bar: 0.78; }
-.eq i:nth-child(5) { --bar: 0.48; }
-.eq i:nth-child(6) { --bar: 0.88; }
-.eq i:nth-child(7) { --bar: 0.34; }
-body.playing .eq { opacity: 0.97; }
-body.playing .eq i { animation: beat 0.72s ease-in-out infinite alternate; }
-body.playing .eq i:nth-child(2) { animation-duration: 0.54s; animation-delay: -0.3s; }
-body.playing .eq i:nth-child(3) { animation-duration: 0.83s; animation-delay: -0.18s; }
-body.playing .eq i:nth-child(4) { animation-duration: 0.61s; animation-delay: -0.42s; }
-body.playing .eq i:nth-child(5) { animation-duration: 0.76s; animation-delay: -0.24s; }
-body.playing .eq i:nth-child(6) { animation-duration: 0.58s; animation-delay: -0.12s; }
-body.playing .eq i:nth-child(7) { animation-duration: 0.79s; animation-delay: -0.36s; }
-
 @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes haloSpin { to { transform: rotate(360deg); } }
 @keyframes glyphIn {
   from { opacity: 0; filter: blur(2.5px); }
   to { opacity: 1; filter: blur(0); }
 }
-@keyframes beat {
-  0% { transform: scaleY(0.22); }
-  100% { transform: scaleY(1); }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .orbit.spinning, .core::before, body.playing .eq i { animation: none !important; }
+  .orbit.spinning, .core::before { animation: none !important; }
   .glyph.enter { animation-duration: 0.01s; }
 }
 
@@ -577,18 +533,7 @@ body.idle .poster-bars .eq { opacity: 0.44; }
   transform-origin: 50% 100%;
   border-radius: 999px;
 }
-.poster-bars .eq i:nth-child(1), .poster-bars .eq i:nth-child(7) { --bottom-inset: calc(50.05px * var(--u, 0.7143)); --bar: 0.58; }
-.poster-bars .eq i:nth-child(2), .poster-bars .eq i:nth-child(6) { --bottom-inset: calc(22.2px * var(--u, 0.7143)); --bar: 0.72; }
-.poster-bars .eq i:nth-child(3), .poster-bars .eq i:nth-child(5) { --bottom-inset: calc(8.3px * var(--u, 0.7143)); --bar: 0.66; }
-.poster-bars .eq i:nth-child(4) { --bottom-inset: calc(4px * var(--u, 0.7143)); --bar: 0.94; }
-.poster-bars .eq i:nth-child(7) { --bar: 0.56; }
-body.playing .poster-bars .eq i {
-  animation-name: beatFull;
-}
-@keyframes beatFull {
-  0% { transform: scaleY(0.46); }
-  100% { transform: scaleY(1); }
-}
+
 /* ── Two independent poster sections: upper 2/3 = song info over cover, lower 1/3 = dedicated equalizer deck ── */
 .poster-shade {
   background:
@@ -685,37 +630,9 @@ body.playing .poster-bars .eq i {
   background: linear-gradient(to top, var(--bar-from, #ffb86b) 0%, var(--bar-to, #9d7bff) 100%) !important;
   box-shadow: 0 0 8px rgba(var(--bar-glow, 255, 95, 158), 0.42), 0 0 2px rgba(var(--bar-glow, 255, 95, 158), 0.55) !important;
 }
-body:not(.playing) .poster-bars .eq i {
-  transform: scaleY(calc(var(--hi, 0.8) * 0.60));
-}
-body.playing .poster-bars .eq i {
-  animation: barDance var(--dur, 0.72s) ease-in-out infinite alternate !important;
-  animation-delay: var(--delay, 0s) !important;
-}
-@keyframes barDance {
-  from { transform: scaleY(var(--lo, 0.2)); }
-  to { transform: scaleY(var(--hi, 0.9)); }
-}
+
 /* index 1–15, left to right; hi = maximum share of available height, centre bar reaches exactly half the poster */
-.poster-bars .eq i:nth-child(1)  { --hi: .46; --lo: .15; --dur: .86s; --delay: -.10s; --bottom-inset: calc(44.335px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(2)  { --hi: .60; --lo: .20; --dur: .72s; --delay: -.32s; --bottom-inset: calc(30.881px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(3)  { --hi: .52; --lo: .18; --dur: .94s; --delay: -.56s; --bottom-inset: calc(20.712px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(4)  { --hi: .74; --lo: .25; --dur: .66s; --delay: -.18s; --bottom-inset: calc(13.014px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(5)  { --hi: .64; --lo: .22; --dur: .82s; --delay: -.44s; --bottom-inset: calc(7.343px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(6)  { --hi: .86; --lo: .30; --dur: .58s; --delay: -.27s; --bottom-inset: calc(3.443px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(7)  { --hi: .76; --lo: .26; --dur: .78s; --delay: -.51s; --bottom-inset: calc(1.154px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(8)  { --hi: 1.00; --lo: .34; --dur: .70s; --delay: -.08s; --bottom-inset: 0px; }
-.poster-bars .eq i:nth-child(9)  { --hi: .84; --lo: .29; --dur: .62s; --delay: -.39s; --bottom-inset: calc(1.154px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(10) { --hi: .92; --lo: .32; --dur: .88s; --delay: -.21s; --bottom-inset: calc(3.443px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(11) { --hi: .68; --lo: .24; --dur: .56s; --delay: -.47s; --bottom-inset: calc(7.343px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(12) { --hi: .78; --lo: .27; --dur: .76s; --delay: -.15s; --bottom-inset: calc(13.014px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(13) { --hi: .56; --lo: .20; --dur: .90s; --delay: -.35s; --bottom-inset: calc(20.712px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(14) { --hi: .66; --lo: .23; --dur: .68s; --delay: -.53s; --bottom-inset: calc(30.881px * var(--u, 0.7143)); }
-.poster-bars .eq i:nth-child(15) { --hi: .48; --lo: .16; --dur: .84s; --delay: -.25s; --bottom-inset: calc(44.335px * var(--u, 0.7143)); }
 /* ── Resting silhouette at full designed weight; keep all gradient hues vivid when paused ── */
-body:not(.playing) .poster-bars .eq i {
-  transform: scaleY(var(--hi, 0.8));
-}
 .poster-bars .eq,
 body.paused .poster-bars .eq {
   opacity: 0.96;
@@ -1147,7 +1064,7 @@ body.interlude .poster-bars .eq { opacity: 0.96; }
 .poster-bars .eq i {
   --bottom-inset: calc(-60px * var(--u, 0.7143)) !important;
 }
-/* ── Flush bars, fixed feet: bottom is anchored past the circular rim; only the top edge dances via clip reveal ── */
+/* ── Flush ribbon geometry: fixed feet anchored below the rim; renderer sets measured top clip per bar. ── */
 .poster-bars .eq i {
   --bar-tail: calc(60px * var(--u, 0.7143));
   transform: none !important;
@@ -1156,19 +1073,8 @@ body.interlude .poster-bars .eq { opacity: 0.96; }
     var(--bar-from, #ffb86b) 0,
     var(--bar-from, #ffb86b) var(--bar-tail),
     var(--bar-to, #9d7bff) calc(196px * var(--u, 0.7143))) !important;
-  clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0);
 }
-body:not(.playing) .poster-bars .eq i {
-  transform: none !important;
-  clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0) !important;
-}
-body.playing .poster-bars .eq i {
-  animation-name: barReveal !important;
-}
-@keyframes barReveal {
-  from { clip-path: inset(calc((1 - var(--lo, 0.2)) * 69.388%) 0 0 0); }
-  to   { clip-path: inset(calc((1 - var(--hi, 0.8)) * 69.388%) 0 0 0); }
-}
+
 /* ── Rounded progress arc caps: circular ends across the full band thickness, matching gradient start/finish colours ── */
 .rim-progress::before,
 .rim-progress::after {
@@ -1213,12 +1119,12 @@ body.playing .poster-bars .eq i {
   pointer-events: none;
 }
 
-/* The equalizer has no synthetic animation. Renderer main.js sets each bar's
-   clip-path from real WASAPI-loopback FFT bands delivered by the main process. */
-.poster-bars .eq i,
-body.playing .poster-bars .eq i,
-body.paused .poster-bars .eq i,
-body.idle .poster-bars .eq i {
+/* Equalizer component: measured audio only.
+   main.js writes each bar's clip-path from real WASAPI-loopback FFT bands.
+   No autonomous keyframes, random motion, or decorative fallback exist here. */
+.poster-bars .eq i {
   animation: none !important;
   transition: none !important;
+  transform: none !important;
+  clip-path: inset(100% 0 0 0);
 }

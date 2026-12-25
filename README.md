@@ -16,13 +16,13 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 在最新版本的 **Assets** 下点击下载：
 
-**`OrbitLyrics-4.4.1-win32-x64.zip`**（约 188 MB）
+**`OrbitLyrics-4.4.2-win32-x64.zip`**（约 188 MB）
 
 不要点 `Source code (zip)`，那个只有源码，不是可直接运行的程序。
 
 也可以直接访问下载地址：
 
-`https://github.com/lxlall/wishful-programming/releases/download/v4.4.1/OrbitLyrics-4.4.1-win32-x64.zip`
+`https://github.com/lxlall/wishful-programming/releases/download/v4.4.2/OrbitLyrics-4.4.2-win32-x64.zip`
 
 ### 电脑要求
 
@@ -51,7 +51,7 @@ D:\Apps\OrbitLyrics-win32-x64
 
 **Windows 11：**
 
-1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.1-win32-x64.zip`。
+1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.2-win32-x64.zip`。
 2. 鼠标右键点击它，选择 **「全部解压缩…」**。
 3. 点「浏览」选择 `D:\Apps`（Windows 会自动在其中生成 `OrbitLyrics-win32-x64` 文件夹）。
 4. 勾选「完成时显示提取的文件」，点 **「提取」**。
@@ -165,7 +165,7 @@ D:\Apps\OrbitLyrics-win32-x64\
 
 ## 四、Windows 弹出安全提示怎么办
 
-当前 4.4.1 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
+当前 4.4.2 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
 
 ### 情况 A：蓝色「Windows 已保护你的电脑」（SmartScreen）
 
