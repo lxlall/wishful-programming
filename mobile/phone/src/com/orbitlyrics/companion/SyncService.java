@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 /** Persistent local bridge: foreground notification keeps the LAN state endpoint alive. */
 public class SyncService extends Service {
   private volatile boolean running = true;
+  private volatile ServerSocket serverSocket;
+  private final java.util.concurrent.ExecutorService workers = java.util.concurrent.Executors.newFixedThreadPool(8);
   private volatile String latestState = "{\"ok\":true,\"available\":false,\"playing\":false,\"position\":0,\"title\":\"\",\"artist\":\"\",\"lyric\":\"正在等待酷狗媒体会话\",\"source\":\"android-media-session\"}";
   private static final int NOTIFY_ID = 1786;
   private static final String CHANNEL = "orbit_sync";
@@ -46,20 +48,29 @@ public class SyncService extends Service {
 
   private void serve() {
     while (running) {
+      ServerSocket ss = null;
       try {
-        ServerSocket ss = new ServerSocket();
+        ss = new ServerSocket();
         ss.setReuseAddress(true);
         ss.bind(new InetSocketAddress("0.0.0.0", 17860));
+        serverSocket = ss;
         android.util.Log.i("OrbitLyrics", "bridge listening on 17860");
         while (running) {
           Socket s = ss.accept();
-          new Thread(() -> handleClient(s), "orbit-http-client").start();
+          try {
+            workers.execute(() -> handleClient(s));
+          } catch (Throwable rejected) {
+            android.util.Log.i("OrbitLyrics", "bridge busy " + rejected);
+            try { s.close(); } catch (Throwable ignored) {}
+          }
         }
-        try { ss.close(); } catch (Exception e) {}
-      } catch (Exception e) {
-        android.util.Log.i("OrbitLyrics", "bridge listen error " + e);
-        try { Thread.sleep(1200); } catch (Exception x) { break; }
+      } catch (Throwable e) {
+        android.util.Log.i("OrbitLyrics", "bridge supervisor restarting: " + e);
+      } finally {
+        if (ss != null) { try { ss.close(); } catch (Throwable ignored) {} }
+        if (serverSocket == ss) serverSocket = null;
       }
+      if (running) { try { Thread.sleep(400); } catch (Throwable ignored) {} }
     }
   }
 
@@ -83,6 +94,11 @@ public class SyncService extends Service {
 
   public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
   public IBinder onBind(Intent intent) { return null; }
-  public void onDestroy() { running = false; super.onDestroy(); }
+  public void onDestroy() {
+    running = false;
+    try { if (serverSocket != null) serverSocket.close(); } catch (Throwable ignored) {}
+    workers.shutdownNow();
+    super.onDestroy();
+  }
   public void onTaskRemoved(Intent rootIntent) { super.onTaskRemoved(rootIntent); }
 }
