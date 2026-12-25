@@ -1128,3 +1128,45 @@ body.interlude .poster-bars .eq { opacity: 0.96; }
   transform: none !important;
   clip-path: inset(100% 0 0 0);
 }
+
+/* Frosted-glass equalizer deck.
+   The upper artwork keeps its normal contrast; only the measured-spectrum basin
+   becomes a translucent, softly blurred glass shelf with edge highlights. */
+.poster-shade {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(var(--accent-rgb), 0.08) 0%, transparent 56%),
+    linear-gradient(180deg,
+      rgba(4, 10, 18, 0.76) 0%,
+      rgba(4, 10, 18, 0.58) 18%,
+      rgba(4, 10, 18, 0.50) 34%,
+      rgba(4, 10, 18, 0.25) 42%,
+      rgba(4, 10, 18, 0.14) 49.4%,
+      rgba(4, 10, 18, 0.08) 50.1%,
+      rgba(4, 10, 18, 0.00) 58%,
+      rgba(4, 10, 18, 0.00) 100%);
+}
+.poster-shade::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 104%, rgba(var(--accent-rgb), 0.26) 0%, rgba(var(--accent-rgb), 0.09) 38%, transparent 70%),
+    radial-gradient(ellipse at 12% 8%, rgba(190, 232, 248, 0.24) 0%, rgba(190, 232, 248, 0.08) 36%, transparent 58%),
+    radial-gradient(ellipse at 88% 6%, rgba(202, 176, 250, 0.20) 0%, rgba(202, 176, 250, 0.06) 38%, transparent 60%),
+    linear-gradient(180deg,
+      rgba(222, 241, 250, 0.27) 0%,
+      rgba(170, 204, 225, 0.17) 18%,
+      rgba(126, 162, 194, 0.13) 58%,
+      rgba(121, 156, 188, 0.17) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) brightness(1.12);
+  backdrop-filter: blur(18px) saturate(135%) brightness(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 252, 255, 0.38),
+    inset 0 10px 18px -10px rgba(230, 247, 255, 0.24),
+    inset 0 -18px 28px -18px rgba(var(--accent-rgb), 0.35),
+    inset 0 0 0 1px rgba(235, 248, 255, 0.07);
+}

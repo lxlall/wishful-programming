@@ -1,6 +1,6 @@
 # 许愿式编程 · 环映歌词 OrbitLyrics
 
-Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑海报：歌名和作者在上半部，15 根由真实系统播放频谱驱动的渐变音律柱在下半部，歌词沿圆环逐字点亮，最外圈是带圆头的渐变播放进度条。鼠标移到海报上会出现上一首、播放/暂停、下一首三个透明按钮。
+Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑海报：歌名和作者在上半部，15 根由真实系统播放频谱驱动的渐变音律柱位于半透明毛玻璃托盘上，歌词沿圆环逐字点亮，最外圈是带圆头的渐变播放进度条。鼠标移到海报上会出现上一首、播放/暂停、下一首三个透明按钮。
 
 完整效果：圆形海报随歌曲切换、歌词逐字跳动、音律柱实时跟随电脑默认输出设备的 WASAPI 回环音频频谱、进度弧平滑前进。暂停或静音后真实频谱归零，不会用模拟动画假装还在跳动。
 
@@ -16,13 +16,13 @@ Windows 10/11 x64 的透明桌面歌词程序。它会显示一张圆形专辑�
 
 在最新版本的 **Assets** 下点击下载：
 
-**`OrbitLyrics-4.4.2-win32-x64.zip`**（约 188 MB）
+**`OrbitLyrics-4.4.3-win32-x64.zip`**（约 188 MB）
 
 不要点 `Source code (zip)`，那个只有源码，不是可直接运行的程序。
 
 也可以直接访问下载地址：
 
-`https://github.com/lxlall/wishful-programming/releases/download/v4.4.2/OrbitLyrics-4.4.2-win32-x64.zip`
+`https://github.com/lxlall/wishful-programming/releases/download/v4.4.3/OrbitLyrics-4.4.3-win32-x64.zip`
 
 ### 电脑要求
 
@@ -51,7 +51,7 @@ D:\Apps\OrbitLyrics-win32-x64
 
 **Windows 11：**
 
-1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.2-win32-x64.zip`。
+1. 在「文件资源管理器」找到下载好的 `OrbitLyrics-4.4.3-win32-x64.zip`。
 2. 鼠标右键点击它，选择 **「全部解压缩…」**。
 3. 点「浏览」选择 `D:\Apps`（Windows 会自动在其中生成 `OrbitLyrics-win32-x64` 文件夹）。
 4. 勾选「完成时显示提取的文件」，点 **「提取」**。
@@ -165,7 +165,7 @@ D:\Apps\OrbitLyrics-win32-x64\
 
 ## 四、Windows 弹出安全提示怎么办
 
-当前 4.4.2 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
+当前 4.4.3 构建是**未做商业代码签名的个人开源构建**，Windows 可能弹提示。先分清是哪一种：
 
 ### 情况 A：蓝色「Windows 已保护你的电脑」（SmartScreen）
 
