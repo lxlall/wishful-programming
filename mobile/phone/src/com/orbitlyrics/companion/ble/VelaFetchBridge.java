@@ -10,7 +10,19 @@ import java.util.regex.*;
 public final class VelaFetchBridge {
     public interface Fetcher { String get(String url) throws Exception; }
     public static final class HttpFetcher implements Fetcher {
-        public String get(String url)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(1500);c.setReadTimeout(1800);try{InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[1024];int n;while((n=in.read(b))>0)out.write(b,0,n);return new String(out.toByteArray(),StandardCharsets.UTF_8);}finally{c.disconnect();}}
+    public String get(String url)throws Exception{
+        // The watch may remember the phone's former LAN address. This fetcher
+        // runs on the phone itself, so its own bridge is always available on
+        // loopback even when Wi-Fi is off (Bluetooth SPP remains connected).
+        String target=url;
+        try{
+            java.net.URI u=new java.net.URI(url);String p=u.getRawPath();
+            if(u.getPort()==17860&&p!=null&&(p.equals("/state")||p.equals("/control"))){
+                target="http://127.0.0.1:17860"+p+(u.getRawQuery()==null?"":"?"+u.getRawQuery());
+            }
+        }catch(Throwable ignored){}
+        HttpURLConnection c=(HttpURLConnection)new URL(target).openConnection();c.setConnectTimeout(1500);c.setReadTimeout(1800);try{InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[1024];int n;while((n=in.read(b))>0)out.write(b,0,n);return new String(out.toByteArray(),StandardCharsets.UTF_8);}finally{c.disconnect();}
+    }
     }
     // Exactly mirrors the capabilities advertised by the known-working FetchBridge server (196-byte reply).
     private static final String CAPS="{\"version\":4,\"chunk\":true,\"maxChunkSize\":65536,\"encodings\":[\"base64\",\"hex\",\"text\"],\"compressions\":[\"none\",\"deflate\",\"lz4\"],\"ack\":true,\"ackWindow\":4,\"stream\":true}";

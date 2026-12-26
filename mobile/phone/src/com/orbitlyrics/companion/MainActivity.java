@@ -12,8 +12,12 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     try {
-      if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS,android.Manifest.permission.BLUETOOTH_SCAN,android.Manifest.permission.BLUETOOTH_CONNECT}, 1786);
-      else if (android.os.Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_SCAN,android.Manifest.permission.BLUETOOTH_CONNECT}, 1786);
+      java.util.ArrayList<String> missing=new java.util.ArrayList<>();
+      for(String perm:new String[]{android.Manifest.permission.POST_NOTIFICATIONS,android.Manifest.permission.BLUETOOTH_SCAN,android.Manifest.permission.BLUETOOTH_CONNECT}){
+        int min=android.Manifest.permission.POST_NOTIFICATIONS.equals(perm)?33:31;
+        if(android.os.Build.VERSION.SDK_INT>=min&&checkSelfPermission(perm)!=android.content.pm.PackageManager.PERMISSION_GRANTED)missing.add(perm);
+      }
+      if(!missing.isEmpty())requestPermissions(missing.toArray(new String[0]),1786);
       startForegroundService(new Intent(this, SyncService.class));
     } catch (Exception e) {}
     // Diagnostic entry for owned BLE stack; pairing material is supplied locally, never compiled in.

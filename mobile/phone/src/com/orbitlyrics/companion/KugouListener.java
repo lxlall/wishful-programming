@@ -37,6 +37,10 @@ public class KugouListener extends NotificationListenerService {
   }
   /** Any KuGou notification/playback update wakes the persistent bridge; no companion UI launch needed. */
   private void kickSyncService() {
+    // startForegroundService() must be matched by a prompt startForeground().
+    // Kicking an already-running foreground service on every KuGou notification
+    // creates unmatched start requests and eventually FGS-start timeout crash.
+    if (SyncService.isRunning) return;
     long now = SystemClock.elapsedRealtime();
     if (now - lastKugouKick < 400) return;
     lastKugouKick = now;

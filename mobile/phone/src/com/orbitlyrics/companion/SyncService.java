@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Persistent local bridge: foreground notification keeps the LAN state endpoint alive. */
 public class SyncService extends Service {
+  public static volatile boolean isRunning = false;
   private volatile boolean running = true;
   private volatile ServerSocket serverSocket;
   private final java.util.concurrent.ExecutorService workers = java.util.concurrent.Executors.newFixedThreadPool(8);
@@ -31,10 +32,20 @@ public class SyncService extends Service {
     // This is a long-lived Bluetooth SPP/connected-device bridge. Never include
     // Android 15's time-limited "dataSync" FGS type here: it is stopped after
     // ~6 hours per 24h even with a valid WakeLock and HyperOS whitelist.
-    if (android.os.Build.VERSION.SDK_INT >= 29) {
-      startForeground(NOTIFY_ID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-    } else {
-      startForeground(NOTIFY_ID, b.build());
+    try {
+      if (android.os.Build.VERSION.SDK_INT >= 29) {
+        startForeground(NOTIFY_ID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+      } else {
+        startForeground(NOTIFY_ID, b.build());
+      }
+      isRunning = true;
+    } catch (Throwable denied) {
+      // Never crash-loop if an OEM revoked a runtime prerequisite; the
+      // notification kicker may ask again after permissions are restored.
+      isRunning = false;
+      android.util.Log.e("OrbitBle", "foreground promotion denied", denied);
+      stopSelf();
+      return;
     }
     ensureHyperOsExemption();
     try{
@@ -177,6 +188,7 @@ public class SyncService extends Service {
   public IBinder onBind(Intent intent) { return null; }
   public void onDestroy() {
     running = false;
+    isRunning = false;
     try { if (serverSocket != null) serverSocket.close(); } catch (Throwable ignored) {}
     workers.shutdownNow();
     try{if(bleWakeLock!=null&&bleWakeLock.isHeld())bleWakeLock.release();}catch(Throwable ignored){}
