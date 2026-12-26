@@ -13,6 +13,7 @@ public final class VelaSppRunner implements VelaSppClient.Listener,VelaCore.List
     private volatile VelaSppClient spp;private volatile VelaCore core;private volatile boolean disposed=false;
     private volatile VelaFetchBridge bridge=new VelaFetchBridge(new VelaFetchBridge.HttpFetcher());
     private final Runnable tick=new Runnable(){public void run(){if(disposed)return;try{VelaCore c=core;if(c!=null)c.tick(SystemClock.elapsedRealtime());}finally{if(!disposed)h.postDelayed(this,700);}}};
+    private boolean reconnectScheduled=false;
     private VelaSppRunner(Context c,String a,String k){ctx=c.getApplicationContext();addr=a;key=k;}
     public static synchronized boolean start(Context c,String address,String authKeyHex){if(active!=null){return false;}active=new VelaSppRunner(c,address,authKeyHex);active.connect();return true;}
     /** Called by the foreground service: no Activity or UI required. */
@@ -28,6 +29,7 @@ public final class VelaSppRunner implements VelaSppClient.Listener,VelaCore.List
     }
     public void onConnected(){
         VelaSppClient s=spp;if(s==null)return;
+        reconnectScheduled=false;
         core=new VelaCore(key,new VelaCore.Sink(){public void send(byte[] f)throws Exception{VelaSppClient c=spp;if(c==null)throw new IllegalStateException("SPP gone");if(f.length>=8)Log.i(TAG,"TX L1 bytes="+f.length+" type="+(f[2]&15)+" seq="+(f[3]&255));c.send(f);}},this);
         Log.i(TAG,"SPP ready -> L1StartReq");core.onGattReady(SystemClock.elapsedRealtime());h.postDelayed(tick,700);
     }
@@ -35,7 +37,15 @@ public final class VelaSppRunner implements VelaSppClient.Listener,VelaCore.List
         if(frame.length>=8&&frame[0]==(byte)0xA5&&frame[1]==(byte)0xA5){String extra=frame.length>=12?" ch="+(frame[8]&255)+" op="+(frame[9]&255):"";Log.i(TAG,"RX L1 bytes="+frame.length+" type="+(frame[2]&15)+" seq="+(frame[3]&255)+extra);}
         VelaCore c=core;if(c!=null)c.onGattFrame(frame,SystemClock.elapsedRealtime());
     }
-    public void onClosed(String reason){Log.i(TAG,"SPP closed: "+reason);if(!disposed&&(core==null||!core.isAuthenticated()))h.postDelayed(this::connect,3000);}
+    public void onClosed(String reason){
+        Log.i(TAG,"SPP closed: "+reason);
+        core=null;
+        h.removeCallbacks(tick);
+        VelaSppClient dead=spp;if(dead!=null)dead.disconnect();
+        // An authenticated session can still end when the watch sleeps, goes
+        // out of range, or restarts. Always supervise the next RFCOMM attempt.
+        if(!disposed&&!reconnectScheduled){reconnectScheduled=true;h.postDelayed(()->{if(disposed)return;reconnectScheduled=false;connect();},1800);}
+    }
     public void onAuthenticated(){Log.i(TAG,"AUTHENTICATED: owned SPP session is ready");}
     public void onQaic(VelaQaic.Message m){
         Log.i(TAG,"QAIC pkg="+m.pkg+" fingerprint="+(m.fingerprint==null?"none":hex(m.fingerprint))+" bytes="+m.content.length+" text="+m.text());
