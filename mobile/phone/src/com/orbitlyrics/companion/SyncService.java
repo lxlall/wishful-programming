@@ -28,7 +28,14 @@ public class SyncService extends Service {
     }
     Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
     b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("环映歌词正在同步").setContentText("读取酷狗播放状态 · 本地端口 17860").setOngoing(true);
-    startForeground(NOTIFY_ID, b.build());
+    // This is a long-lived Bluetooth SPP/connected-device bridge. Never include
+    // Android 15's time-limited "dataSync" FGS type here: it is stopped after
+    // ~6 hours per 24h even with a valid WakeLock and HyperOS whitelist.
+    if (android.os.Build.VERSION.SDK_INT >= 29) {
+      startForeground(NOTIFY_ID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+    } else {
+      startForeground(NOTIFY_ID, b.build());
+    }
     ensureHyperOsExemption();
     try{
       android.os.PowerManager pm=(android.os.PowerManager)getSystemService(POWER_SERVICE);
