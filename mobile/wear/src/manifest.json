@@ -2,13 +2,38 @@
   "package": "com.orbitlyrics.wear",
   "name": "环映歌词",
   "icon": "/Common/icon.png",
-  "versionName": "1.7.8",
-  "versionCode": 26,
+  "versionName": "1.8.0",
+  "versionCode": 27,
   "minAPILevel": 2,
-  "deviceTypeList": ["watch"],
-  "features": [{"name": "system.interconnect"}, {"name": "system.storage"}, {"name": "system.brightness"}],
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    {
+      "name": "system.interconnect"
+    },
+    {
+      "name": "system.storage"
+    },
+    {
+      "name": "system.brightness"
+    }
+  ],
   "permissions": [],
-  "config": {"logLevel": "debug", "designWidth": 432},
-  "router": {"entry": "pages/Index", "pages": {"pages/Index": {"component": "index", "path": "/"}}},
-  "display": {"backgroundColor": "#050911"}
+  "config": {
+    "logLevel": "debug",
+    "designWidth": 432
+  },
+  "router": {
+    "entry": "pages/Index",
+    "pages": {
+      "pages/Index": {
+        "component": "index",
+        "path": "/"
+      }
+    }
+  },
+  "display": {
+    "backgroundColor": "#050911"
+  }
 }
