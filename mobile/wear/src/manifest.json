@@ -2,8 +2,8 @@
   "package": "com.orbitlyrics.wear",
   "name": "环映歌词",
   "icon": "/Common/icon.png",
-  "versionName": "1.8.0",
-  "versionCode": 27,
+  "versionName": "1.8.1",
+  "versionCode": 28,
   "minAPILevel": 2,
   "deviceTypeList": [
     "watch"

@@ -7,7 +7,6 @@
         <text class="artist">{{artist}}</text>
       </div>
       <div class="lyricPanel">
-        <div class="rail"></div>
         <text class="lyric" style="font-size: {{lyricSize}}px; line-height: {{lyricLine}}px">{{lyric}}</text>
       </div>
       <div class="timeRow">
@@ -155,25 +154,24 @@ export default {
 </script>
 
 <style>
-.screen { width: 100%; height: 100%; position: relative; background-color: #050a12; }
-.card { width: 404px; height: 486px; position: absolute; left: 14px; top: 14px; background-color: #0d1d2c; border-radius: 18px; }
-.accent { width: 44px; height: 5px; position: absolute; left: 30px; top: 24px; background-color: #78e3cd; border-radius: 2px; }
-.header { width: 344px; height: 86px; position: absolute; left: 30px; top: 38px; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
-.title { width: 344px; color: #f4fbff; font-weight: bold; text-align: left; max-lines: 1; text-overflow: ellipsis; }
-.artist { width: 344px; color: #8faec3; font-size: 20px; text-align: left; margin-top: 7px; max-lines: 1; text-overflow: ellipsis; }
-.lyricPanel { width: 388px; height: 202px; position: absolute; left: 22px; top: 130px; background-color: #142d3e; border-radius: 16px; flex-direction: column; align-items: flex-start; justify-content: center; }
-.rail { width: 6px; height: 122px; position: absolute; left: 0px; top: 40px; background-color: #78e3cd; border-radius: 3px; }
-.lyric { width: 344px; margin-left: 30px; color: #f5fbff; font-weight: bold; text-align: left; max-lines: 3; text-overflow: ellipsis; }
+.screen { width: 100%; height: 100%; position: relative; background-color: #041421; }
+.card { width: 404px; height: 486px; position: absolute; left: 14px; top: 14px; background-color: #0a2942; border-radius: 18px; }
+.accent { width: 48px; height: 5px; position: absolute; left: 178px; top: 24px; background-color: #4cc9ff; border-radius: 2px; }
+.header { width: 344px; height: 86px; position: absolute; left: 30px; top: 38px; flex-direction: column; align-items: center; justify-content: flex-start; }
+.title { width: 344px; color: #f5fbff; font-weight: bold; text-align: center; max-lines: 1; text-overflow: ellipsis; }
+.artist { width: 344px; color: #8fd3ff; font-size: 20px; text-align: center; margin-top: 7px; max-lines: 1; text-overflow: ellipsis; }
+.lyricPanel { width: 388px; height: 202px; position: absolute; left: 22px; top: 130px; background-color: #123b5a; border-radius: 16px; flex-direction: column; align-items: center; justify-content: center; }
+.lyric { width: 344px; color: #f6fcff; font-weight: bold; text-align: center; max-lines: 3; text-overflow: ellipsis; }
 .timeRow { width: 368px; height: 28px; position: absolute; left: 32px; top: 339px; flex-direction: row; align-items: center; justify-content: space-between; }
-.timeNow { color: #78e3cd; font-size: 19px; font-weight: bold; }
-.timeTotal { color: #7e9bb0; font-size: 19px; }
-.track { width: 368px; height: 6px; border-radius: 3px; background-color: #243c4e; position: absolute; left: 32px; top: 377px; flex-direction: row; align-items: flex-start; }
-.trackFill { height: 6px; border-radius: 3px; background-color: #78e3cd; }
+.timeNow { color: #5dd0ff; font-size: 19px; font-weight: bold; }
+.timeTotal { color: #82b5d6; font-size: 19px; }
+.track { width: 368px; height: 6px; border-radius: 3px; background-color: #1a4563; position: absolute; left: 32px; top: 377px; flex-direction: row; align-items: flex-start; }
+.trackFill { height: 6px; border-radius: 3px; background-color: #4cc9ff; }
 .controls { width: 368px; height: 64px; position: absolute; left: 32px; top: 399px; flex-direction: row; align-items: center; justify-content: center; }
-.ctl { width: 94px; height: 62px; margin-left: 9px; margin-right: 9px; border-radius: 16px; background-color: #163043; align-items: center; justify-content: center; }
+.ctl { width: 94px; height: 62px; margin-left: 9px; margin-right: 9px; border-radius: 16px; background-color: #123b59; align-items: center; justify-content: center; }
 .btnPrev { background-image: url('/Common/ic_prev_flat.png'); background-size: 44px 44px; background-repeat: no-repeat; background-position: center; }
 .btnNext { background-image: url('/Common/ic_next_flat.png'); background-size: 44px 44px; background-repeat: no-repeat; background-position: center; }
-.btnPlay { width: 118px; height: 62px; background-color: #78e3cd; border-radius: 18px; }
+.btnPlay { width: 118px; height: 62px; background-color: #4cc9ff; border-radius: 18px; }
 .icoPlay { width: 44px; height: 44px; background-image: url('/Common/ic_play_flat.png'); background-size: 100% 100%; }
 .icoPause { width: 44px; height: 44px; background-image: url('/Common/ic_pause_flat.png'); background-size: 100% 100%; }
 </style>
